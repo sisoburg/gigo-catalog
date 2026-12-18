@@ -10,7 +10,7 @@ interface PieceMiniCardProps {
 export function PieceMiniCard({ piece }: PieceMiniCardProps) {
   const { locale } = useLanguage()
   return (
-    <Link to={`/piece/${piece.slug}`} className={styles.card}>
+    <Link to={`/piece/${piece.slug}/`} className={styles.card}>
       <div className={styles.imageWrap}>
         <img src={piece.cover.medium} alt={piece.cover.alt[locale]} loading="lazy" />
       </div>

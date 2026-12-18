@@ -13,7 +13,8 @@ export function PageViewTracker() {
     // Guards StrictMode's double effect run and language-only re-renders.
     if (lastPath.current === pathname) return
     lastPath.current = pathname
-    void trackPageView(pathname, locale)
+    // Piece URLs now end in "/"; strip it so stats stay continuous with older views.
+    void trackPageView(pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname, locale)
   }, [pathname, locale])
 
   return null

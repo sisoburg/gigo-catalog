@@ -62,7 +62,7 @@ export function PieceCard({ piece, index, active, onFocusCard }: PieceCardProps)
   const enter = () => {
     const img = imgRef.current
     if (img) setPendingTransition({ slug: piece.slug, rect: img.getBoundingClientRect(), src: piece.cover.large })
-    navigate(`/piece/${piece.slug}`)
+    navigate(`/piece/${piece.slug}/`)
   }
 
   // First click on an un-focused card just brings it to center (matches
@@ -200,7 +200,7 @@ export function PieceCard({ piece, index, active, onFocusCard }: PieceCardProps)
         <p className={styles.materials}>{piece.materials[locale]}</p>
         <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
         <Link
-          to={`/piece/${piece.slug}`}
+          to={`/piece/${piece.slug}/`}
           className={active ? `${styles.viewButton} ${styles.viewButtonVisible}` : styles.viewButton}
           tabIndex={active ? 0 : -1}
           onClick={handleViewClick}

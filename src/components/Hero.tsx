@@ -71,7 +71,7 @@ export function Hero({ media }: HeroProps) {
       <div ref={contentRef} className={styles.content}>
         <p className={styles.tagline}>{t('tagline', locale)}</p>
         <h1 className={styles.title}>
-          <img className={styles.logo} src={logoWhite} alt={t('siteName', locale)} />
+          <img className={styles.logo} src={logoWhite} alt={locale === 'he' ? 'GIGO גיגו תכשיטים' : 'GIGO Jewelry'} />
         </h1>
       </div>
     </section>
