@@ -1,6 +1,6 @@
 # Gigo — jewelry catalog
 
-A private, shareable catalog site. React + Vite + TypeScript on the frontend,
+The GIGO jewelry catalog at https://gigojewelry.com — public and indexed by search engines. React + Vite + TypeScript on the frontend,
 Supabase for the database/storage/auth, deployed to GitHub Pages. Hebrew +
 English, RTL-aware, black-and-white editorial design.
 
@@ -68,6 +68,22 @@ A second workflow (`keep-alive.yml`) pings Supabase every 3 days so the free
 project doesn't pause from inactivity (Supabase pauses Free-tier projects
 after 7 days with no API activity) — it starts working as soon as the repo
 exists on GitHub, no setup needed.
+
+## Search engines (SEO)
+
+- `index.html` holds the site-wide title, description, canonical URL and
+  Organization/Brand structured data (brand names, Instagram link), plus a
+  plain-HTML fallback inside `#root` for crawlers that don't run JavaScript.
+- `scripts/prerender.mjs` runs after `vite build`: it reads published pieces
+  from Supabase and writes `dist/piece/<slug>/index.html` (own title,
+  description, Product + price structured data, readable text) and
+  `dist/sitemap.xml`. Piece URLs end in `/` so GitHub Pages serves those
+  files with a 200 instead of the `404.html` redirect.
+- `public/robots.txt` allows everything except `/admin` and points to the sitemap.
+- The deploy workflow also runs daily, so pieces added or renamed in `/admin`
+  reach the sitemap and piece pages within a day (or run it from the Actions tab).
+- Google Search Console: property `gigojewelry.com` (domain), sitemap
+  `https://gigojewelry.com/sitemap.xml`.
 
 ## Where the keys live
 

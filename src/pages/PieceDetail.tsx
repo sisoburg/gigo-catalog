@@ -40,6 +40,16 @@ export function PieceDetail() {
     if (piece) recordView(piece.slug)
   }, [piece])
 
+  // Keep the tab title in step with the page (matches the prerendered <title>).
+  useEffect(() => {
+    if (!piece) return
+    const previous = document.title
+    document.title = `${piece.name.en} · ${piece.name.he} | GIGO Jewelry גיגו תכשיטים`
+    return () => {
+      document.title = previous
+    }
+  }, [piece])
+
   // The signature moment: the clicked carousel card's cover image morphs
   // into place over the real (fading-in) hero image, then disappears.
   // Guarded to run once: `piece` only becomes defined once the catalog

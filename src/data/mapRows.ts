@@ -54,7 +54,7 @@ export function mapPieceRows(
     return {
       id: p.id,
       slug: p.slug,
-      name: { en: p.name_en, he: p.name_he },
+      name: { en: p.name_en.trim(), he: p.name_he.trim() },
       materials: { en: p.materials_en, he: p.materials_he },
       description: { en: p.description_en, he: p.description_he },
       price: p.price ?? undefined,
