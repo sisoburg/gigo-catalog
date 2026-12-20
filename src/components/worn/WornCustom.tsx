@@ -59,7 +59,7 @@ export function WornCustom({ pieces }: { pieces: Piece[] }) {
         <div className={styles.cards}>
           {liza && (
             <div className={`${styles.card} ${styles.cardLiza}`}>
-              <Link to={`/piece/${liza.slug}`} className={styles.photo} data-metal={metal}>
+              <Link to={`/piece/${liza.slug}/`} className={styles.photo} data-metal={metal}>
                 <img src={productShot(liza).medium} alt={productShot(liza).alt[locale]} loading="lazy" />
               </Link>
               <div className={styles.controls}>
@@ -78,7 +78,7 @@ export function WornCustom({ pieces }: { pieces: Piece[] }) {
 
           {liya && (
             <div className={`${styles.card} ${styles.cardLiya}`}>
-              <Link to={`/piece/${liya.slug}`} className={styles.photo}>
+              <Link to={`/piece/${liya.slug}/`} className={styles.photo}>
                 {STONE_OPTIONS.map((c, i) => (
                   <img
                     key={c.id}

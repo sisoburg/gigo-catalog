@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PieceMedia } from '../data/types'
 import { useLanguage } from '../i18n/LanguageContext'
+import { Lightbox } from './Lightbox'
 import styles from './Gallery.module.css'
 
 interface GalleryProps {
@@ -39,6 +40,8 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
       { item: items[0], realIndex: 0 },
     ]
   }, [items])
+
+  const closeLightbox = useCallback(() => setZoomedIndex(null), [])
 
   const dragState = useRef<{ startX: number; startScrollLeft: number; moved: boolean } | null>(null)
 
@@ -210,11 +213,11 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
                 {item.kind === 'photo' ? (
                   <img
                     ref={isRealFirst ? firstImageRef : undefined}
-                    className={zoomedIndex === realIndex ? `${styles.media} ${styles.zoomed}` : styles.media}
+                    className={styles.media}
                     src={item.large}
                     alt={item.alt[locale]}
                     loading={isRealFirst ? 'eager' : 'lazy'}
-                    onClick={() => setZoomedIndex((z) => (z === realIndex ? null : realIndex))}
+                    onClick={() => setZoomedIndex(realIndex)}
                   />
                 ) : (
                   <GalleryVideo item={item} active={realIndex === activeIndex} alt={item.alt[locale]} />
@@ -234,6 +237,13 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
           </button>
         )}
       </div>
+      {zoomedIndex !== null && items[zoomedIndex]?.kind === 'photo' && (
+        <Lightbox
+          src={(items[zoomedIndex] as Extract<PieceMedia, { kind: 'photo' }>).large}
+          alt={items[zoomedIndex].alt[locale]}
+          onClose={closeLightbox}
+        />
+      )}
       {items.length > 1 && (
         <div className={styles.thumbs} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
           {items.map((item, index) => (

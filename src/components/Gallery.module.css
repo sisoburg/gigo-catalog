@@ -17,15 +17,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 50%;
   color: var(--color-fg);
-  background: rgba(247, 244, 239, 0.55);
+  background: rgba(247, 244, 239, 0.8);
+  box-shadow: 0 0 0 1px var(--color-line);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  opacity: 0.6;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  opacity: 0.9;
+  transition: opacity 0.25s ease;
 }
 
 .arrowLeft svg,
@@ -36,8 +37,7 @@
 
 .arrowLeft:hover,
 .arrowRight:hover {
-  opacity: 0.95;
-  transform: translateY(-50%) scale(1.08);
+  opacity: 1;
 }
 
 .arrowLeft {
@@ -88,13 +88,7 @@
   object-position: center;
   user-select: none;
   -webkit-user-drag: none;
-  transition: transform 0.4s var(--ease-signature);
   cursor: zoom-in;
-}
-
-.zoomed {
-  transform: scale(1.8);
-  cursor: zoom-out;
 }
 
 .thumbs {

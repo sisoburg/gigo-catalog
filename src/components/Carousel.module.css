@@ -44,14 +44,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 50%;
   color: var(--color-fg);
-  background: rgba(247, 244, 239, 0.55);
+  background: rgba(247, 244, 239, 0.8);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  opacity: 0.6;
+  box-shadow: 0 0 0 1px var(--color-line);
+  opacity: 0.9;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
@@ -63,8 +64,7 @@
 
 .arrowLeft:hover,
 .arrowRight:hover {
-  opacity: 0.95;
-  transform: translateY(-50%) scale(1.08);
+  opacity: 1;
 }
 
 .arrowLeft {
@@ -97,26 +97,26 @@
   background: var(--color-bg-raised);
 }
 
-.dots {
+.counter {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding-inline: var(--space-4);
+  align-items: baseline;
+  gap: 0.35em;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--color-grey);
+  font-variant-numeric: tabular-nums;
+  /* The numbers read left to right in both languages. */
+  direction: ltr;
 }
 
-.dot {
-  width: 4px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-line);
-  transition: background 0.25s ease, width 0.25s ease;
+.counterNow {
+  color: var(--color-fg);
 }
 
-.dotActive {
-  width: 12px;
-  background: var(--color-fg);
+.counterSep {
+  opacity: 0.6;
 }
 
 @media (min-width: 640px) {
@@ -147,9 +147,6 @@
 @media (prefers-reduced-motion: reduce) {
   .arrowLeft,
   .arrowRight {
-    transition: none;
-  }
-  .dot {
     transition: none;
   }
 }

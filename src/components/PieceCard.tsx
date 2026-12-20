@@ -49,6 +49,13 @@ export function PieceCard({ piece, index, active, onFocusCard }: PieceCardProps)
 
   const previewPhotos = piece.gallery.filter((m) => m.kind === 'photo').slice(0, 5)
   const canPeek = previewPhotos.length > 1
+  // Only the cover loads up front. The other preview photos (up to 4 more
+  // per card, ~70 images across the carousel) load once the card is centred
+  // or a pointer reaches it, which is the only time they can be seen.
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (active) setArmed(true)
+  }, [active])
 
   useEffect(() => {
     if (!active || !canPeek || hintSeen()) return
@@ -163,6 +170,7 @@ export function PieceCard({ piece, index, active, onFocusCard }: PieceCardProps)
         aria-label={active ? (locale === 'he' ? `פתיחת ${piece.name[locale]}` : `Open ${piece.name[locale]}`) : piece.name[locale]}
         onClick={handleImageClick}
         onKeyDown={handleImageKeyDown}
+        onPointerEnter={() => setArmed(true)}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         onPointerDown={handleTouchStart}
@@ -171,7 +179,7 @@ export function PieceCard({ piece, index, active, onFocusCard }: PieceCardProps)
         onPointerCancel={handleTouchEnd}
         onContextMenu={(e) => e.preventDefault()}
       >
-        {previewPhotos.map((photo, i) => (
+        {previewPhotos.map((photo, i) => (i > 0 && !armed ? null : (
           <img
             key={i}
             ref={i === 0 ? imgRef : undefined}
@@ -181,7 +189,7 @@ export function PieceCard({ piece, index, active, onFocusCard }: PieceCardProps)
             aria-hidden={i === 0 ? undefined : true}
             loading={index < 2 && i === 0 ? 'eager' : 'lazy'}
           />
-        ))}
+        )))}
         {showHint && (
           <div className={styles.holdHint} aria-hidden="true">
             {locale === 'he' ? 'החזיקו לחיצה לדפדוף בתמונות' : 'Press & hold to browse photos'}

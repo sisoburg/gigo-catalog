@@ -1,19 +1,26 @@
+/* Takes its colour from the header (light over the hero, dark elsewhere),
+   so it stays legible instead of a compromise mid-grey. 44px tall to tap. */
 .switch {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  font-size: 0.8rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-2);
+  font-size: 0.85rem;
   letter-spacing: 0.06em;
-  /* The header floats over both light and dark sections as the page scrolls
-     underneath it, so neither a dark nor a light fixed color stays legible
-     everywhere — a single mid-grey keeps reasonable contrast on both. */
-  color: #9a9a9a;
+  color: inherit;
 }
 
-.sep {
-  opacity: 0.5;
+.switch > span {
+  opacity: 0.55;
 }
 
-.active {
-  font-weight: 700;
+.switch > .active {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.switch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }

@@ -278,11 +278,13 @@ export function Carousel({ pieces }: CarouselProps) {
           <ArrowIcon />
         </button>
       </div>
-      <div className={styles.dots} aria-hidden="true">
-        {pieces.map((_, i) => (
-          <span key={i} className={i === activeIndex ? `${styles.dot} ${styles.dotActive}` : styles.dot} />
-        ))}
-      </div>
+      {/* "3 / 18" instead of a row of 18 hairline dots: readable at a glance
+          on a phone, and it says how big the collection is. */}
+      <p className={styles.counter} aria-live="polite">
+        <span className={styles.counterNow}>{activeIndex + 1}</span>
+        <span className={styles.counterSep}>/</span>
+        <span>{pieces.length}</span>
+      </p>
     </div>
   )
 }

@@ -1,12 +1,20 @@
+/* 44px square: the minimum comfortable touch target, with the 24px glyph
+   centered inside it. */
 .link {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  opacity: 0.85;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: inherit;
+  transition: opacity 0.25s ease;
 }
 
 .link:hover {
-  opacity: 1;
-  transform: scale(1.08);
+  opacity: 0.7;
+}
+
+.link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }

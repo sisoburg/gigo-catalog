@@ -9,6 +9,7 @@ import { recordView, getRecentlyViewed } from '../lib/recentlyViewed'
 import { formatPrice } from '../lib/formatPrice'
 import { Gallery } from '../components/Gallery'
 import { PieceRow } from '../components/PieceRow'
+import { PieceContactBar } from '../components/PieceContactBar'
 import type { Piece } from '../data/types'
 import styles from './PieceDetail.module.css'
 
@@ -138,10 +139,11 @@ export function PieceDetail() {
         <h1 className={styles.name}>{piece.name[locale]}</h1>
         <p className={styles.materials}>{piece.materials[locale]}</p>
         <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
-        <p className={styles.description}>{piece.description[locale]}</p>
+        {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
       </div>
       <PieceRow title={locale === 'he' ? 'תכשיטים דומים' : 'Similar jewels'} pieces={relatedPieces} />
       <PieceRow title={locale === 'he' ? 'נצפו לאחרונה' : 'Previously viewed'} pieces={recentPieces} />
+      <PieceContactBar piece={piece} />
     </main>
   )
 }

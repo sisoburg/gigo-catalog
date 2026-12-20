@@ -80,7 +80,9 @@ export function WornStory({ pieces }: { pieces: Piece[] }) {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=220%',
+          // Phones get a shorter pin: 2.2 screens of scroll-to-animate felt
+          // like being stuck. Read once at setup, like the rest of the layout.
+          end: window.matchMedia('(max-width: 859px)').matches ? '+=130%' : '+=220%',
           scrub: 0.6,
           pin: true,
           invalidateOnRefresh: true,
@@ -140,7 +142,7 @@ export function WornStory({ pieces }: { pieces: Piece[] }) {
         <section ref={sectionRef} className={styles.zoom} aria-label={he ? 'הקולקציה' : 'The family of pieces'}>
           <div ref={gridRef} className={styles.grid}>
             {tiles.map((tile, i) => (
-              <Link key={`${tile.slug}-${i}`} to={`/piece/${tile.slug}`} className={i === HERO_CELL ? `${styles.cell} ${styles.heroCell}` : styles.cell}>
+              <Link key={`${tile.slug}-${i}`} to={`/piece/${tile.slug}/`} className={i === HERO_CELL ? `${styles.cell} ${styles.heroCell}` : styles.cell}>
                 <img src={tile.src} alt={tile.alt} loading="lazy" />
                 <span data-name className={styles.name}>
                   {tile.name}

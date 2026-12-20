@@ -66,7 +66,9 @@ export function WornLayers({ items }: WornLayersProps) {
           start: 'top top',
           // Scrolling a bit less than the strip is wide makes the strip
           // move briskly — short and lively rather than a long haul.
-          end: () => `+=${distance() * 0.55}`,
+          // Phones scroll less for the same strip (0.4 vs 0.55): the strip is
+          // many screens wide there, and the pin should stay short.
+          end: () => `+=${distance() * (window.innerWidth < 860 ? 0.4 : 0.55)}`,
           scrub: 0.6,
           pin: true,
           invalidateOnRefresh: true,
@@ -173,7 +175,10 @@ export function WornLayers({ items }: WornLayersProps) {
 }
 
 function Media({ media }: { media: PieceMedia }) {
-  if (media.kind === 'photo') return <img src={media.large} alt={media.alt.en} loading="lazy" draggable={false} />
+  const { locale } = useLanguage()
+  // "medium" (about 900px wide) already covers these frames, which are at
+  // most ~70% of the screen height; "large" tripled the section's download.
+  if (media.kind === 'photo') return <img src={media.medium} alt={media.alt[locale]} loading="lazy" draggable={false} />
   return <LoopVideo media={media} />
 }
 
