@@ -56,12 +56,6 @@
   text-align: center;
 }
 
-.name {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 1.75rem;
-}
-
 .materials {
   color: var(--color-grey);
   margin-top: var(--space-2);

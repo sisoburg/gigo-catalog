@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { BASE_PATH } from './basePath'
-import { SmoothScroll } from './components/SmoothScroll'
+import { ScrollReset } from './components/ScrollReset'
 import { PublicApp } from './PublicApp'
 import { AuthLinkRedirect } from './components/AuthLinkRedirect'
 
@@ -12,7 +12,7 @@ const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m
 export function App() {
   return (
     <BrowserRouter basename={BASE_PATH}>
-      <SmoothScroll />
+      <ScrollReset />
       <AuthLinkRedirect />
       <Routes>
         <Route

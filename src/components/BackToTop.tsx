@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { scrollToTop } from './SmoothScroll'
+import { scrollToY } from '../lib/scroll'
 import { useLanguage } from '../i18n/LanguageContext'
 import styles from './BackToTop.module.css'
 
-/** Appears once you've scrolled a screen or more down — mainly meant to
- *  rescue you from the pinned Worn filmstrip without a long manual scroll. */
+/** Appears once you've scrolled a screen or more down. */
 export function BackToTop() {
   const { locale } = useLanguage()
   const [visible, setVisible] = useState(false)
@@ -29,7 +28,7 @@ export function BackToTop() {
     <button
       type="button"
       className={visible ? `${styles.button} ${styles.visible}` : styles.button}
-      onClick={scrollToTop}
+      onClick={() => scrollToY(0)}
       aria-label={locale === 'he' ? 'חזרה למעלה' : 'Back to top'}
       tabIndex={visible ? 0 : -1}
     >

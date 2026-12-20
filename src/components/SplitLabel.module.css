@@ -1,0 +1,31 @@
+.label {
+  /* Physical order, not reading order: English left, Hebrew right. */
+  direction: ltr;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.en {
+  font-family: 'Hanken Grotesk', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-align: left;
+}
+
+/* global.css strips tracking from everything on the Hebrew site; the English
+   half of the label keeps it. */
+:root[lang='he'] body .label .en {
+  letter-spacing: 0.16em !important;
+}
+
+.he {
+  font-family: 'Heebo', sans-serif;
+  text-align: right;
+}

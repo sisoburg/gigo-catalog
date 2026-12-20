@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import type { Piece } from '../../data/types'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useScrollReveal } from '../../hooks/useScrollReveal'
-import { scrollToY } from '../SmoothScroll'
-import { ScrambleHeading } from '../ScrambleHeading'
-import { WHATSAPP_NUMBERS, whatsappHref } from '../../lib/contact'
+import { scrollToY } from '../../lib/scroll'
+import { SplitLabel } from '../SplitLabel'
+import { whatsappHref } from '../../lib/contact'
 import liyaRed from '../../assets/worn/liya-red.jpg'
 import liyaBlue from '../../assets/worn/liya-blue.jpg'
 import liyaSilver from '../../assets/worn/liya-silver.jpg'
@@ -48,8 +48,7 @@ export function WornCustom({ pieces }: { pieces: Piece[] }) {
   return (
     <section className={styles.section}>
       <div ref={ref} className={styles.inner}>
-        <p className={styles.eyebrow}>{he ? 'מותאם אישית' : 'Made for you'}</p>
-        <ScrambleHeading text={he ? 'הופכים אותו לשלכם' : 'Make it yours'} className={styles.heading} />
+        <SplitLabel en="Make it yours" he="הופכים אותו לשלכם" />
         <p className={styles.lead}>
           {he
             ? 'כל תכשיט יכול להיעשות מכסף או מזהב. לחלקם אפשר לבחור אבנים, ואת ליזה אפשר להתאים אישית רק בשבילכם.'
@@ -58,7 +57,7 @@ export function WornCustom({ pieces }: { pieces: Piece[] }) {
 
         <div className={styles.cards}>
           {liza && (
-            <div className={`${styles.card} ${styles.cardLiza}`}>
+            <div className={styles.card}>
               <Link to={`/piece/${liza.slug}/`} className={styles.photo} data-metal={metal}>
                 <img src={productShot(liza).medium} alt={productShot(liza).alt[locale]} loading="lazy" />
               </Link>
@@ -77,7 +76,7 @@ export function WornCustom({ pieces }: { pieces: Piece[] }) {
           )}
 
           {liya && (
-            <div className={`${styles.card} ${styles.cardLiya}`}>
+            <div className={styles.card}>
               <Link to={`/piece/${liya.slug}/`} className={styles.photo}>
                 {STONE_OPTIONS.map((c, i) => (
                   <img
@@ -110,23 +109,12 @@ export function WornCustom({ pieces }: { pieces: Piece[] }) {
           )}
         </div>
 
-        <ul className={styles.chips}>
-          <li>{he ? 'כסף או זהב' : 'Silver or gold'}</li>
-          <li>{he ? 'אבנים לבחירתכם' : 'Stones you pick'}</li>
-          <li>{he ? 'אישי, רק בשבילכם' : 'Made personal'}</li>
-        </ul>
-
         <p className={styles.cta}>
           {he ? 'בואו לראות את זה מקרוב, ונעצב את שלכם יחד.' : "Come see it in person and we'll design yours together."}
         </p>
-        <div className={styles.buttons}>
-          <a className={styles.primary} href={whatsappHref(WHATSAPP_NUMBERS.noam, locale, message)} target="_blank" rel="noopener noreferrer">
-            {he ? 'וואטסאפ — נועם' : 'WhatsApp — Noam'}
-          </a>
-          <a className={styles.primary} href={whatsappHref(WHATSAPP_NUMBERS.ayala, locale, message)} target="_blank" rel="noopener noreferrer">
-            {he ? 'וואטסאפ — איילה' : 'WhatsApp — Ayala'}
-          </a>
-        </div>
+        <a className={styles.primary} href={whatsappHref(locale, message)} target="_blank" rel="noopener noreferrer">
+          {he ? 'לשאלות בוואטסאפ' : 'Ask on WhatsApp'}
+        </a>
         <button type="button" className={styles.meet} onClick={goAbout}>
           {he ? 'להכיר אותנו ↓' : 'Meet us ↓'}
         </button>

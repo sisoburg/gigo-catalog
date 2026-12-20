@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { useCatalog } from '../data/CatalogContext'
 import { useFilmstripItems } from '../data/useFilmstripItems'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import { SplitLabel } from '../components/SplitLabel'
 import type { Piece, PieceMedia } from '../data/types'
 import styles from './Home.module.css'
 
@@ -63,7 +64,7 @@ export function Home() {
       {hero && <Hero media={hero} />}
       <section className={styles.collection}>
         <div ref={headingRef} className={styles.heading}>
-          <h2>{locale === 'he' ? 'הקולקציה' : 'The Collection'}</h2>
+          <SplitLabel en="The Collection" he="הקולקציה" />
         </div>
         <Carousel pieces={pieces} />
       </section>

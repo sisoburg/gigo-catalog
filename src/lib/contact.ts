@@ -3,11 +3,14 @@ export const WHATSAPP_NUMBERS = {
   ayala: '972528888981',
 }
 
+/** The one WhatsApp contact every button on the site goes to. */
+export const DEFAULT_CONTACT = WHATSAPP_NUMBERS.ayala
+
 const DEFAULT_MESSAGE = {
   he: 'היי! מתעניינ/ת בתכשיט מ-GIGO',
   en: "Hi! I'm interested in a piece from Gigo",
 }
 
-export function whatsappHref(number: string, locale: 'en' | 'he', message: string = DEFAULT_MESSAGE[locale]) {
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+export function whatsappHref(locale: 'en' | 'he', message: string = DEFAULT_MESSAGE[locale]) {
+  return `https://wa.me/${DEFAULT_CONTACT}?text=${encodeURIComponent(message)}`
 }

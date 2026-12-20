@@ -6,16 +6,6 @@
   /* One swipe = one piece: stops a fast flick from flying past several. */
   scroll-snap-stop: always;
   -webkit-user-drag: none;
-  transform: scale(0.94);
-  opacity: 0.55;
-  transition:
-    transform 0.6s var(--ease-signature),
-    opacity 0.6s var(--ease-signature);
-}
-
-.card.active {
-  transform: scale(1);
-  opacity: 1;
 }
 
 .imageWrap {
@@ -49,19 +39,11 @@
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transform: scale(1.03);
-  transition:
-    opacity 0.45s var(--ease-signature),
-    transform 0.7s var(--ease-signature);
+  transition: opacity 0.3s ease;
 }
 
 .imageShown {
   opacity: 1;
-  transform: scale(1);
-}
-
-.card.active:hover .imageShown {
-  transform: scale(1.045);
 }
 
 .peekDots {
@@ -153,16 +135,8 @@
   .holdHint::before {
     animation: none;
   }
-  .card {
-    transform: none;
-    opacity: 1;
-    transition: none;
-  }
   .image {
     transition: none;
-  }
-  .card.active:hover .imageShown {
-    transform: none;
   }
 }
 

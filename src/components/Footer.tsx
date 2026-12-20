@@ -6,7 +6,7 @@ import noamPhoto from '../assets/about/noam.jpg'
 import ayalaPhoto from '../assets/about/ayala.jpg'
 import styles from './Footer.module.css'
 
-import { WHATSAPP_NUMBERS, whatsappHref } from '../lib/contact'
+import { whatsappHref } from '../lib/contact'
 
 export function Footer() {
   const { locale } = useLanguage()
@@ -79,14 +79,9 @@ export function Footer() {
               <span>@gigo_jewelry</span>
             </a>
 
-            <a className={styles.whatsapp} href={whatsappHref(WHATSAPP_NUMBERS.noam, locale)} target="_blank" rel="noopener noreferrer">
+            <a className={styles.whatsapp} href={whatsappHref(locale)} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon />
-              <span>{locale === 'he' ? 'וואטסאפ — נועם' : 'WhatsApp — Noam'}</span>
-            </a>
-
-            <a className={styles.whatsapp} href={whatsappHref(WHATSAPP_NUMBERS.ayala, locale)} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon />
-              <span>{locale === 'he' ? 'וואטסאפ — איילה' : 'WhatsApp — Ayala'}</span>
+              <span>{locale === 'he' ? 'וואטסאפ' : 'WhatsApp'}</span>
             </a>
           </div>
         </div>

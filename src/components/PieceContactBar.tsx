@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { Piece } from '../data/types'
 import { useLanguage } from '../i18n/LanguageContext'
-import { WHATSAPP_NUMBERS, whatsappHref } from '../lib/contact'
+import { whatsappHref } from '../lib/contact'
 import { formatPrice } from '../lib/formatPrice'
 import styles from './PieceContactBar.module.css'
 
@@ -28,16 +28,10 @@ export function PieceContactBar({ piece }: { piece: Piece }) {
         <span className={styles.name}>{name}</span>
         <span className={styles.price}>{formatPrice(piece.price, locale)}</span>
       </p>
-      <div className={styles.buttons}>
-        <a className={styles.button} href={whatsappHref(WHATSAPP_NUMBERS.noam, locale, message)} target="_blank" rel="noopener noreferrer">
-          <WhatsAppGlyph />
-          {he ? 'נועם' : 'Noam'}
-        </a>
-        <a className={styles.button} href={whatsappHref(WHATSAPP_NUMBERS.ayala, locale, message)} target="_blank" rel="noopener noreferrer">
-          <WhatsAppGlyph />
-          {he ? 'איילה' : 'Ayala'}
-        </a>
-      </div>
+      <a className={styles.button} href={whatsappHref(locale, message)} target="_blank" rel="noopener noreferrer">
+        <WhatsAppGlyph />
+        {he ? 'לשאלות בוואטסאפ' : 'Ask on WhatsApp'}
+      </a>
     </aside>
   )
 }

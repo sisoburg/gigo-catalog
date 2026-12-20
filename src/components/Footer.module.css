@@ -98,7 +98,6 @@
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 4px;
 }
 
 @media (min-width: 640px) {
@@ -160,14 +159,13 @@
   border-radius: 999px;
   font-family: var(--font-body);
   font-size: 0.9rem;
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .instagram:hover,
 .whatsapp:hover {
   border-color: var(--color-fg);
   background: var(--color-bg-raised);
-  transform: translateY(-1px);
 }
 
 .band {

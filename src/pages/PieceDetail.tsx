@@ -10,6 +10,7 @@ import { formatPrice } from '../lib/formatPrice'
 import { Gallery } from '../components/Gallery'
 import { PieceRow } from '../components/PieceRow'
 import { PieceContactBar } from '../components/PieceContactBar'
+import { SplitLabel } from '../components/SplitLabel'
 import type { Piece } from '../data/types'
 import styles from './PieceDetail.module.css'
 
@@ -79,7 +80,7 @@ export function PieceDetail() {
       left: targetRect.left,
       width: targetRect.width,
       height: targetRect.height,
-      duration: 0.75,
+      duration: 0.45,
       ease: 'power3.inOut',
       onComplete: () => {
         overlay.remove()
@@ -136,7 +137,7 @@ export function PieceDetail() {
         <Gallery items={piece.gallery} firstImageRef={heroImgRef} />
       </div>
       <div ref={infoRef} className={styles.info}>
-        <h1 className={styles.name}>{piece.name[locale]}</h1>
+        <SplitLabel as="h1" en={piece.name.en} he={piece.name.he} />
         <p className={styles.materials}>{piece.materials[locale]}</p>
         <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
         {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
