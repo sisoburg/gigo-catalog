@@ -11,14 +11,17 @@ import { whatsappHref } from '../lib/contact'
 export function Footer() {
   const { locale } = useLanguage()
   const ref = useScrollReveal<HTMLDivElement>()
-  // A piece page should end on the piece, not on a full screen of bio: the
-  // About story shows on the home page only.
-  const onPiecePage = useLocation().pathname.startsWith('/piece/')
+  // Inner pages should end on their own content, not on a full screen of bio:
+  // the About story shows on the home page only.
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
+  // The custom page has its own single WhatsApp button.
+  const onCustom = pathname.startsWith('/custom')
 
   return (
     <footer className={styles.footer}>
       <div ref={ref} className={styles.inner}>
-        {!onPiecePage && (
+        {onHome && (
         <div id="about" className={styles.about}>
           <span className={styles.eyebrow}>{locale === 'he' ? 'אודות' : 'About'}</span>
 
@@ -60,7 +63,7 @@ export function Footer() {
         </div>
         )}
 
-        <div className={styles.contact}>
+        <div id="contact" className={styles.contact}>
           <span className={styles.eyebrow}>{locale === 'he' ? 'יצירת קשר' : 'Contact'}</span>
           <p className={styles.dm}>{locale === 'he' ? 'להזמנות, פרטים ושאלות — דברו איתנו בפרטי' : 'DM for pieces, orders & inquiries'}</p>
 
@@ -79,10 +82,12 @@ export function Footer() {
               <span>@gigo_jewelry</span>
             </a>
 
+            {!onCustom && (
             <a className={styles.whatsapp} href={whatsappHref(locale)} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon />
               <span>{locale === 'he' ? 'וואטסאפ' : 'WhatsApp'}</span>
             </a>
+            )}
           </div>
         </div>
 

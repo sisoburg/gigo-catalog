@@ -55,7 +55,7 @@ export function Lightbox({ src, alt, onClose }: LightboxProps) {
   }
 
   return createPortal(
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={alt}>
+    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={alt} data-lenis-prevent>
       <div ref={scrollRef} className={zoomed ? `${styles.scroller} ${styles.scrollerZoomed}` : styles.scroller}>
         <img src={src} alt={alt} className={zoomed ? `${styles.image} ${styles.imageZoomed}` : styles.image} onClick={toggleZoom} draggable={false} />
       </div>

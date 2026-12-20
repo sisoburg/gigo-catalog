@@ -1,14 +1,13 @@
 import { useMemo } from 'react'
 import { Hero } from '../components/Hero'
-import { Carousel } from '../components/Carousel'
-import { WornStory } from '../components/worn/WornStory'
+import { PieceRows } from '../components/PieceRows'
 import { WornLayers } from '../components/worn/WornLayers'
 import { WornCustom } from '../components/worn/WornCustom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useCatalog } from '../data/CatalogContext'
 import { useFilmstripItems } from '../data/useFilmstripItems'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { SplitLabel } from '../components/SplitLabel'
+import { SectionTitle } from '../components/SectionTitle'
 import type { Piece, PieceMedia } from '../data/types'
 import styles from './Home.module.css'
 
@@ -45,7 +44,7 @@ export function Home() {
 
   if (error) {
     return (
-      <main className={styles.state}>
+      <main id="main" className={styles.state}>
         <p>{locale === 'he' ? 'שגיאה בטעינת הקולקציה. נסו לרענן.' : 'Something went wrong loading the collection. Try refreshing.'}</p>
       </main>
     )
@@ -53,24 +52,31 @@ export function Home() {
 
   if (pieces.length === 0) {
     return (
-      <main className={styles.state}>
+      <main id="main" className={styles.state}>
         <p>{locale === 'he' ? 'הקולקציה תתעדכן בקרוב.' : 'The collection is being updated — check back soon.'}</p>
       </main>
     )
   }
 
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       {hero && <Hero media={hero} />}
-      <section className={styles.collection}>
+      <section id="collection" className={styles.collection}>
         <div ref={headingRef} className={styles.heading}>
-          <SplitLabel en="The Collection" he="הקולקציה" />
+          <SectionTitle en="The Collection" he="הקולקציה" />
         </div>
-        <Carousel pieces={pieces} />
+        <PieceRows pieces={pieces} />
       </section>
-      <WornStory pieces={pieces} />
-      {layerMedia.length > 0 && <WornLayers items={layerMedia} />}
+      <ul className={styles.facts} aria-label={locale === 'he' ? 'טוב לדעת' : 'Good to know'}>
+        {(locale === 'he'
+          ? ['עבודת יד בישראל', 'כסף 925 וזהב', 'אבנים טבעיות', 'התאמה אישית']
+          : ['Handmade in Israel', '925 silver & gold', 'Natural stones', 'Custom orders']
+        ).map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
       <WornCustom pieces={pieces} />
+      {layerMedia.length > 0 && <WornLayers items={layerMedia} />}
     </main>
   )
 }

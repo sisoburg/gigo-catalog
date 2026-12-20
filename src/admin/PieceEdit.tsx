@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { fetchPiece, updatePiece, deletePiece, type PieceRow } from './adminData'
 import { MediaManager } from './MediaManager'
+import { CATEGORIES, categoryOf } from '../lib/categories'
 
 export function PieceEdit() {
   const { id } = useParams<{ id: string }>()
@@ -43,6 +44,9 @@ export function PieceEdit() {
         name_he: piece.name_he,
         materials_en: piece.materials_en,
         materials_he: piece.materials_he,
+        gold_available: piece.gold_available,
+        // Stored on every save: the fallback list goes by slug, which can change above.
+        category: piece.category === undefined ? undefined : (categoryOf(piece.slug, piece.category) ?? null),
         description_en: piece.description_en,
         description_he: piece.description_he,
         price: piece.price,
@@ -120,6 +124,30 @@ export function PieceEdit() {
             <input id="materials_he" type="text" dir="rtl" {...field('materials_he')} />
           </div>
         </div>
+
+        {piece.category !== undefined && (
+          <div className="field" style={{ maxWidth: 260 }}>
+            <label htmlFor="category">קטגוריה (Category)</label>
+            <select id="category" value={categoryOf(piece.slug, piece.category) ?? ''} onChange={(e) => setPiece({ ...piece, category: e.target.value || null })}>
+              <option value="">אחר (Other)</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.he} ({c.en})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {piece.gold_available !== undefined && (
+          <div className="field">
+            <label className="toggle">
+              <input type="checkbox" checked={piece.gold_available} onChange={(e) => setPiece({ ...piece, gold_available: e.target.checked })} />
+              זמין גם בזהב (Also available in gold)
+            </label>
+            <span className="helpText">Adds "or gold" / "או זהב" after the silver in the materials line. Untick for silver-only pieces.</span>
+          </div>
+        )}
 
         <div className="fieldRow">
           <div className="field">

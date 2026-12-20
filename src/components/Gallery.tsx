@@ -30,8 +30,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
   // carousel's cap, since photos (and the zoom interaction) read fine
   // repeating directly. Swiping past either end lands on a clone that's
   // visually identical to the real slide it mirrors, at which point we
-  // silently snap scrollLeft onto the real one. See Carousel.tsx for the
-  // same technique with more detail.
+  // silently snap scrollLeft onto the real one.
   const trackItems = useMemo<TrackItem[]>(() => {
     if (items.length === 0) return []
     return [
@@ -76,8 +75,8 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomedIndex])
 
-  // Native listener, not React's onWheel — see Carousel.tsx for why
-  // (React's synthetic wheel handler is passive, so preventDefault is a no-op there).
+  // Native listener, not React's onWheel: React's synthetic wheel handler is
+  // passive, so preventDefault is a no-op there.
   const zoomedRef = useRef(zoomedIndex)
   zoomedRef.current = zoomedIndex
   useEffect(() => {
@@ -111,7 +110,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length])
 
-  // Physical-left/right, not mirrored by language direction — see Carousel.tsx.
+  // Physical-left/right, not mirrored by language direction .
   const visualStep = useCallback((towardVisualRight: boolean) => (dir === 'rtl' ? (towardVisualRight ? -1 : 1) : towardVisualRight ? 1 : -1), [dir])
   const goVisualLeft = useCallback(() => goToIndex(domIndexRef.current + visualStep(false)), [goToIndex, visualStep])
   const goVisualRight = useCallback(() => goToIndex(domIndexRef.current + visualStep(true)), [goToIndex, visualStep])
@@ -131,8 +130,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     [goVisualLeft, goVisualRight, zoomedIndex],
   )
 
-  // Measured from scrollLeft rather than IntersectionObserver — see Carousel.tsx
-  // for why: IO callbacks only report entries whose ratio just crossed the
+  // Measured from scrollLeft rather than IntersectionObserver: IO callbacks only report entries whose ratio just crossed the
   // threshold, not a full re-scan, which misidentifies the active slide.
   useEffect(() => {
     const track = trackRef.current
@@ -252,7 +250,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
               type="button"
               role="tab"
               aria-selected={index === activeIndex}
-              aria-label={`${index + 1}`}
+              aria-label={locale === 'he' ? `תמונה ${index + 1} מתוך ${items.length}` : `Photo ${index + 1} of ${items.length}`}
               className={index === activeIndex ? `${styles.thumb} ${styles.thumbActive}` : styles.thumb}
               onClick={() => goToIndex(index + 1)}
             >

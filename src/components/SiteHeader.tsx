@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLanguage } from '../i18n/LanguageContext'
+import { scrollToId } from './SmoothScroll'
 import { InstagramLink } from './InstagramLink'
 import { LanguageSwitch } from './LanguageSwitch'
 import styles from './SiteHeader.module.css'
@@ -10,6 +12,14 @@ import styles from './SiteHeader.module.css'
  *  it slides away to give a phone screen back its full height. */
 export function SiteHeader() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { locale } = useLanguage()
+  const he = locale === 'he'
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (pathname === '/') scrollToId(id)
+    else navigate(`/#${id}`)
+  }
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
 
@@ -45,6 +55,12 @@ export function SiteHeader() {
   return (
     <header className={className}>
       <InstagramLink />
+      <nav className={styles.nav} aria-label={he ? 'ניווט ראשי' : 'Main'}>
+        <a href="/#collection" onClick={go('collection')}>{he ? 'קולקציה' : 'Collection'}</a>
+        <Link to="/custom/">{he ? 'בהתאמה אישית' : 'Custom'}</Link>
+        <a href="/#about" onClick={go('about')} className={styles.optional}>{he ? 'אודות' : 'About'}</a>
+        <a href="/#contact" onClick={go('contact')}>{he ? 'צור קשר' : 'Contact'}</a>
+      </nav>
       <LanguageSwitch />
     </header>
   )

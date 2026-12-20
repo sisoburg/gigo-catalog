@@ -26,7 +26,10 @@ export function PieceContactBar({ piece }: { piece: Piece }) {
     <aside className={styles.bar} aria-label={he ? `שאלה על ${name}` : `Ask about ${name}`}>
       <p className={styles.label}>
         <span className={styles.name}>{name}</span>
-        <span className={styles.price}>{formatPrice(piece.price, locale)}</span>
+        <span className={styles.price}>
+          {formatPrice(piece.price, locale)}
+          {piece.goldAvailable && piece.price !== undefined && (he ? ' · כסף' : ' · silver')}
+        </span>
       </p>
       <a className={styles.button} href={whatsappHref(locale, message)} target="_blank" rel="noopener noreferrer">
         <WhatsAppGlyph />

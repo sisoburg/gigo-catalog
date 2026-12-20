@@ -44,3 +44,52 @@
     transition: none;
   }
 }
+
+.nav {
+  direction: inherit;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  white-space: nowrap;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+
+.nav a:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.nav a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+/* On a phone the header is tight: About lives in the page itself. */
+.optional {
+  display: none !important;
+}
+
+@media (min-width: 640px) {
+  .nav {
+    gap: var(--space-4);
+    font-size: 0.95rem;
+  }
+  .optional {
+    display: inline-flex !important;
+  }
+}
+
+/* Light text sits on photos at the top of the home page. */
+.overHero {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}

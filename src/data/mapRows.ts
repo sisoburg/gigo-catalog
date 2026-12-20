@@ -1,4 +1,6 @@
 import { supabase } from '../lib/supabase'
+import { categoryOf } from '../lib/categories'
+import { materialsLine } from '../lib/materials'
 import type { Tables } from '../lib/database.types'
 import type { Piece, PieceMedia, PhotoMedia, HeroMedia } from './types'
 
@@ -55,9 +57,12 @@ export function mapPieceRows(
       id: p.id,
       slug: p.slug,
       name: { en: p.name_en.trim(), he: p.name_he.trim() },
-      materials: { en: p.materials_en, he: p.materials_he },
+      // Strictly true: a database without the column yet changes nothing.
+      materials: materialsLine({ en: p.materials_en, he: p.materials_he }, p.gold_available === true),
       description: { en: p.description_en, he: p.description_he },
       price: p.price ?? undefined,
+      goldAvailable: p.gold_available === true,
+      category: categoryOf(p.slug, p.category),
       cover,
       gallery,
     }

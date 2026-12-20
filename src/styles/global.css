@@ -81,3 +81,25 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* Skip link: first tab stop, visible only when focused. */
+.skipLink {
+  position: fixed;
+  top: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  transform: translateY(-200%);
+}
+.skipLink:focus-visible {
+  transform: none;
+}
+
+/* Section anchors land below the sticky header. */
+[id='collection'],
+[id='about'],
+[id='contact'] {
+  scroll-margin-top: 4.5rem;
+}

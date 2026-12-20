@@ -1,3 +1,5 @@
+import type { CategoryId } from '../lib/categories'
+
 export type Locale = 'he' | 'en'
 
 export interface LocalizedText {
@@ -31,6 +33,9 @@ export interface Piece {
   description: LocalizedText
   /** Whole currency units (e.g. ILS); absent = not for sale / inquire. */
   price?: number
+  /** Also made to order in gold; `price` is then the silver price. */
+  goldAvailable: boolean
+  category?: CategoryId
   cover: PhotoMedia
   gallery: PieceMedia[]
 }

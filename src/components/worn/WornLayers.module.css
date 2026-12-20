@@ -1,15 +1,18 @@
 .section {
-  padding-block: var(--space-7);
+  padding-block: var(--space-6);
+  background: var(--color-fg);
+  color: var(--color-bg);
 }
 
-.label {
-  padding-inline: var(--space-4);
-  margin-bottom: var(--space-4);
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .row {
   display: flex;
-  gap: 3px;
+  gap: var(--space-2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--space-4);
@@ -23,10 +26,9 @@
 
 .frame {
   flex: 0 0 auto;
-  width: min(68vw, 320px);
+  width: min(72vw, 320px);
   aspect-ratio: 4 / 5;
   scroll-snap-align: start;
-  background: var(--color-bg-raised);
 }
 
 .frame img,

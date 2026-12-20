@@ -191,9 +191,11 @@ export type Database = {
       }
       pieces: {
         Row: {
+          category: string | null
           created_at: string
           description_en: string
           description_he: string
+          gold_available: boolean
           id: string
           is_draft: boolean
           materials_en: string
@@ -206,9 +208,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
           description_en?: string
           description_he?: string
+          gold_available?: boolean
           id?: string
           is_draft?: boolean
           materials_en?: string
@@ -221,9 +225,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           description_en?: string
           description_he?: string
+          gold_available?: boolean
           id?: string
           is_draft?: boolean
           materials_en?: string
