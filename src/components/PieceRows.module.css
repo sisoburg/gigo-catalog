@@ -1,0 +1,74 @@
+.group {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.heading {
+  margin: 0 0 var(--space-3);
+  padding-inline: var(--space-4);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.count {
+  font-size: 0.95rem;
+  color: var(--color-grey);
+}
+
+.row {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  gap: var(--space-2);
+  /* No scroll snap: it would fight the drift. Left-to-right in both languages,
+     so the loop's scroll maths stays the same. */
+  direction: ltr;
+  overflow-x: auto;
+  padding: 0;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Wide enough to look at, narrow enough that the next one peeks in. */
+.item {
+  flex: 0 0 auto;
+  width: min(64vw, 280px);
+}
+
+/* The row is left-to-right for the loop; the captions are not. */
+:root[dir='rtl'] .item {
+  direction: rtl;
+}
+
+.tile {
+  -webkit-user-drag: none;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.tile img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--color-bg-raised);
+  border: var(--image-stroke);
+}
+
+.name {
+  margin-top: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+}
+
+.price {
+  font-size: 0.95rem;
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}

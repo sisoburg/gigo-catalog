@@ -1,18 +1,27 @@
+import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import logoWhite from '../assets/brand/logo-white.png'
 import noamPhoto from '../assets/about/noam.jpg'
 import ayalaPhoto from '../assets/about/ayala.jpg'
 import styles from './Footer.module.css'
 
-import { WHATSAPP_NUMBERS, whatsappHref } from '../lib/contact'
+import { whatsappHref } from '../lib/contact'
 
 export function Footer() {
   const { locale } = useLanguage()
   const ref = useScrollReveal<HTMLDivElement>()
+  // Inner pages should end on their own content, not on a full screen of bio:
+  // the About story shows on the home page only.
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
+  // The custom page has its own single WhatsApp button.
+  const onCustom = pathname.startsWith('/custom')
 
   return (
     <footer className={styles.footer}>
       <div ref={ref} className={styles.inner}>
+        {onHome && (
         <div id="about" className={styles.about}>
           <span className={styles.eyebrow}>{locale === 'he' ? 'אודות' : 'About'}</span>
 
@@ -52,8 +61,9 @@ export function Footer() {
             <figcaption>{locale === 'he' ? 'איילה' : 'Ayala'}</figcaption>
           </figure>
         </div>
+        )}
 
-        <div className={styles.contact}>
+        <div id="contact" className={styles.contact}>
           <span className={styles.eyebrow}>{locale === 'he' ? 'יצירת קשר' : 'Contact'}</span>
           <p className={styles.dm}>{locale === 'he' ? 'להזמנות, פרטים ושאלות — דברו איתנו בפרטי' : 'DM for pieces, orders & inquiries'}</p>
 
@@ -72,18 +82,23 @@ export function Footer() {
               <span>@gigo_jewelry</span>
             </a>
 
-            <a className={styles.whatsapp} href={whatsappHref(WHATSAPP_NUMBERS.noam, locale)} target="_blank" rel="noopener noreferrer">
+            {!onCustom && (
+            <a className={styles.whatsapp} href={whatsappHref(locale)} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon />
-              <span>{locale === 'he' ? 'וואטסאפ — נועם' : 'WhatsApp — Noam'}</span>
+              <span>{locale === 'he' ? 'וואטסאפ' : 'WhatsApp'}</span>
             </a>
-
-            <a className={styles.whatsapp} href={whatsappHref(WHATSAPP_NUMBERS.ayala, locale)} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon />
-              <span>{locale === 'he' ? 'וואטסאפ — איילה' : 'WhatsApp — Ayala'}</span>
-            </a>
+            )}
           </div>
         </div>
 
+      </div>
+
+      {/* The brand's red moment: the same red-field "g" as the link preview. */}
+      <div className={styles.band}>
+        <img className={styles.bandLogo} src={logoWhite} alt="GIGO" width={859} height={1225} loading="lazy" />
+        <a className={styles.bandHandle} href="https://www.instagram.com/gigo_jewelry/" target="_blank" rel="noopener noreferrer">
+          @GIGO_JEWELRY
+        </a>
         <p className={styles.copyright}>&copy; {new Date().getFullYear()} GIGO</p>
       </div>
     </footer>

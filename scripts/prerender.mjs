@@ -49,8 +49,8 @@ async function fetchCatalog(url, key) {
       slug: p.slug,
       nameEn: clean(p.name_en),
       nameHe: clean(p.name_he),
-      materialsEn: clean(p.materials_en),
-      materialsHe: clean(p.materials_he),
+      materialsEn: p.gold_available === true && !/gold/i.test(p.materials_en) ? clean(p.materials_en).replace(/sterling silver/i, '$& or gold') : clean(p.materials_en),
+      materialsHe: p.gold_available === true && !p.materials_he?.includes('זהב') ? clean(p.materials_he).replace(/כסף( 925)?/, '$& או זהב') : clean(p.materials_he),
       descEn: clean(p.description_en),
       descHe: clean(p.description_he),
       price: p.price != null ? Number(p.price) : null,
@@ -150,6 +150,31 @@ function homeList(pieces) {
     </main>`
 }
 
+const customUrl = `${SITE}/custom/`
+
+function writeCustomPage(template) {
+  const title = 'Custom jewelry · תכשיטים בהתאמה אישית | GIGO'
+  const desc = 'Your letters, your drawing, your idea: custom jewelry by GIGO. תכשיטים בהתאמה אישית.'
+  let html = replaceBlock(template, '<!-- SEO-HEAD-START', '<!-- SEO-HEAD-END -->', `
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(desc)}" />
+    <link rel="canonical" href="${customUrl}" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(desc)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${customUrl}" />
+    <meta property="og:image" content="${SITE}/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    `)
+  html = replaceBlock(html, '<!-- SEO-BODY-START -->', '<!-- SEO-BODY-END -->', `<main class="seo-fallback" style="max-width:40rem;margin:4rem auto;padding:0 1.5rem;font-family:sans-serif">
+      <p><a href="/">GIGO Jewelry · גיגו תכשיטים</a></p>
+      <h1>${esc(title)}</h1>
+      <p>${esc(desc)}</p>
+    </main>`)
+  mkdirSync(`${DIST}/custom`, { recursive: true })
+  writeFileSync(`${DIST}/custom/index.html`, html)
+}
+
 async function main() {
   const template = readFileSync(`${DIST}/index.html`, 'utf8')
   const env = loadEnv()
@@ -159,6 +184,8 @@ async function main() {
   } catch (err) {
     console.warn(`prerender: could not fetch catalog (${err.message}); writing home-only sitemap.`)
   }
+
+  writeCustomPage(template)
 
   for (const p of pieces) {
     let html = replaceBlock(template, '<!-- SEO-HEAD-START', '<!-- SEO-HEAD-END -->', pieceHead(p))
@@ -176,6 +203,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10)
   const urls = [
     `  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+    `  <url><loc>${customUrl}</loc></url>`,
     ...pieces.map(
       (p) =>
         `  <url><loc>${pieceUrl(p)}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}${

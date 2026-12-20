@@ -6,7 +6,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Slow, subtle fade + rise reveal as an element enters the viewport. */
+/** Subtle fade + rise reveal as an element enters the viewport. */
 export function useScrollReveal<T extends HTMLElement>() {
   const ref = useRef<T | null>(null)
 
@@ -22,11 +22,11 @@ export function useScrollReveal<T extends HTMLElement>() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { opacity: 0, y: 28 },
+        { opacity: 0, y: 20 },
         {
           opacity: 1,
           y: 0,
-          duration: 1.1,
+          duration: 0.7,
           ease: 'power2.out',
           scrollTrigger: {
             trigger: el,

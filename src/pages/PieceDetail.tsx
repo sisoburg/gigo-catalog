@@ -9,6 +9,7 @@ import { recordView, getRecentlyViewed } from '../lib/recentlyViewed'
 import { formatPrice } from '../lib/formatPrice'
 import { Gallery } from '../components/Gallery'
 import { PieceRow } from '../components/PieceRow'
+import { PieceContactBar } from '../components/PieceContactBar'
 import type { Piece } from '../data/types'
 import styles from './PieceDetail.module.css'
 
@@ -78,7 +79,7 @@ export function PieceDetail() {
       left: targetRect.left,
       width: targetRect.width,
       height: targetRect.height,
-      duration: 0.75,
+      duration: 0.6,
       ease: 'power3.inOut',
       onComplete: () => {
         overlay.remove()
@@ -99,7 +100,7 @@ export function PieceDetail() {
 
   if (error) {
     return (
-      <main className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         <p>{locale === 'he' ? 'שגיאה בטעינת הפריט. נסו לרענן.' : 'Something went wrong loading this piece. Try refreshing.'}</p>
         <Link to="/" className={styles.back}>
           {locale === 'he' ? '← חזרה לקולקציה' : '← Back to collection'}
@@ -110,7 +111,7 @@ export function PieceDetail() {
 
   if (!piece) {
     return (
-      <main className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         <p>{locale === 'he' ? 'הפריט לא נמצא' : 'Piece not found'}</p>
         <Link to="/" className={styles.back}>
           {locale === 'he' ? '← חזרה לקולקציה' : '← Back to collection'}
@@ -127,7 +128,7 @@ export function PieceDetail() {
     .slice(0, RELATED_COUNT)
 
   return (
-    <main className={styles.main}>
+    <main id="main" tabIndex={-1} className={styles.main}>
       <Link to="/" className={styles.back}>
         {locale === 'he' ? '← חזרה לקולקציה' : '← Back to collection'}
       </Link>
@@ -138,10 +139,16 @@ export function PieceDetail() {
         <h1 className={styles.name}>{piece.name[locale]}</h1>
         <p className={styles.materials}>{piece.materials[locale]}</p>
         <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
-        <p className={styles.description}>{piece.description[locale]}</p>
+        {piece.goldAvailable && piece.price !== undefined && (
+          <p className={styles.priceNote}>
+            {locale === 'he' ? 'המחיר לכסף בלבד. זהב בהזמנה, והמחיר נקבע לפי ההזמנה.' : 'Price is for silver only. Gold is made to order and priced per order.'}
+          </p>
+        )}
+        {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
       </div>
       <PieceRow title={locale === 'he' ? 'תכשיטים דומים' : 'Similar jewels'} pieces={relatedPieces} />
       <PieceRow title={locale === 'he' ? 'נצפו לאחרונה' : 'Previously viewed'} pieces={recentPieces} />
+      <PieceContactBar piece={piece} />
     </main>
   )
 }

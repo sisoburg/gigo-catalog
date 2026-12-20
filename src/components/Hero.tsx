@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { scrollToId } from './SmoothScroll'
 import { useLanguage } from '../i18n/LanguageContext'
 import { t } from '../i18n/strings'
 import type { HeroMedia } from '../data/types'
@@ -33,16 +34,16 @@ export function Hero({ media }: HeroProps) {
 
     const ctx = gsap.context(() => {
       // Entrance: media settles in from a slight overscale, text rises in behind it.
-      gsap.fromTo(mediaEl, { scale: 1.12 }, { scale: 1.04, duration: 1.6, ease: 'power2.out' })
+      gsap.fromTo(mediaEl, { scale: 1.06 }, { scale: 1.02, duration: 1.4, ease: 'power2.out' })
       gsap.fromTo(
         content,
-        { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 1.1, delay: 0.3, ease: 'power2.out' },
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.9, delay: 0.2, ease: 'power2.out' },
       )
       // Ambient parallax: the media drifts slightly slower than the page as you scroll past it.
       gsap.to(mediaEl, {
-        scale: 1.16,
-        yPercent: 8,
+        scale: 1.07,
+        yPercent: 4,
         ease: 'none',
         scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
       })
@@ -73,6 +74,10 @@ export function Hero({ media }: HeroProps) {
         <h1 className={styles.title}>
           <img className={styles.logo} src={logoWhite} alt={locale === 'he' ? 'GIGO גיגו תכשיטים' : 'GIGO Jewelry'} />
         </h1>
+        <p className={styles.line}>{t('heroLine', locale)}</p>
+        <button type="button" className={styles.cta} onClick={() => scrollToId('collection')}>
+          {t('heroCta', locale)}
+        </button>
       </div>
     </section>
   )

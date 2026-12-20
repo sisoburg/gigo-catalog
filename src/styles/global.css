@@ -32,6 +32,12 @@ body {
   flex-direction: column;
 }
 
+/* The piece page's pinned contact bar (PieceContactBar) covers the bottom
+   ~64px: keep the end of the page scrollable out from under it. */
+body.has-contact-bar {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
 img,
 video {
   display: block;
@@ -58,6 +64,13 @@ p {
   margin: 0;
 }
 
+/* Hebrew is never letter-spaced (the brand's type rule, and tracked Hebrew
+   reads as broken words): the uppercase English labels keep their tracking,
+   their Hebrew versions drop it. */
+:root[lang='he'] body * {
+  letter-spacing: normal !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -67,4 +80,26 @@ p {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Skip link: first tab stop, visible only when focused. */
+.skipLink {
+  position: fixed;
+  top: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  transform: translateY(-200%);
+}
+.skipLink:focus-visible {
+  transform: none;
+}
+
+/* Section anchors land below the sticky header. */
+[id='collection'],
+[id='about'],
+[id='contact'] {
+  scroll-margin-top: 4.5rem;
 }

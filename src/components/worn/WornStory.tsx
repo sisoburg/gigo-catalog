@@ -18,11 +18,6 @@ const chayaOriginal = Object.values(originals)[0]
 const GRID_SIZE = 9
 const HERO_CELL = 4 // centre of the 3x3
 
-// Per-tile entrance: each non-hero cell flies in from its own direction at
-// its own scale/tilt, so the wall assembles itself rather than fading in.
-const FROM_SCALE = [0.4, 1.7, 0.55, 1.5, 0.5, 1.8, 0.45, 1.6]
-const FROM_ROTATE = [-16, 12, -9, 14, -12, 9, -14, 11]
-
 interface Tile {
   slug: string
   name: string
@@ -80,25 +75,16 @@ export function WornStory({ pieces }: { pieces: Piece[] }) {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=220%',
+          // Phones get a shorter pin: 2.2 screens of scroll-to-animate felt
+          // like being stuck. Read once at setup, like the rest of the layout.
+          end: window.matchMedia('(max-width: 859px)').matches ? '+=80%' : '+=120%',
           scrub: 0.6,
           pin: true,
           invalidateOnRefresh: true,
         },
       })
       tl.fromTo(grid, { scale: coverScale }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
-      tl.fromTo(
-        others,
-        {
-          opacity: 0,
-          scale: (i) => FROM_SCALE[i % FROM_SCALE.length],
-          rotate: (i) => FROM_ROTATE[i % FROM_ROTATE.length],
-          x: (i) => ((i % 3) - 1) * window.innerWidth * 0.18,
-          y: (i) => (Math.floor(i / 3) - 1) * window.innerHeight * 0.18,
-        },
-        { opacity: 1, scale: 1, rotate: 0, x: 0, y: 0, ease: 'back.out(1.25)', duration: 0.55, stagger: 0.07 },
-        0.3,
-      )
+      tl.fromTo(others, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, ease: 'power2.out', duration: 0.5, stagger: 0.03 }, 0.35)
       // The hero's name is on screen from the very first frame (like a title
       // card); counter-scaling keeps it a readable size while the grid is blown up.
       tl.fromTo(heroName, { scale: () => 1.5 / coverScale() }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
@@ -123,15 +109,9 @@ export function WornStory({ pieces }: { pieces: Piece[] }) {
             <ScrambleHeading text={heading} className={styles.heading} />
             <p>
               {he
-                ? 'חלק מהתכשיטים שלנו נולדו מסבתא אחת: הטבעת שלה, הצורה שלה, הדרך שבה ענדה אותה.'
-                : 'Some of our pieces are born from one grandmother: her ring, her shape, the way she wore it.'}
-            </p>
-            <p>
-              {he
                 ? 'חיה התחילה כטבעת האירוסין של סבתא של איילה. שמרנו על הנשמה שלה, ונתנו לה צורה חדשה.'
                 : "Chaya began as the engagement ring of Ayala's grandmother. We kept its soul and gave it a new shape."}
             </p>
-            <p className={styles.cue}>{he ? 'ועכשיו, התכשיטים שירשו את הסיפור ↓' : 'And now, the pieces that inherited it ↓'}</p>
           </div>
         </div>
       </section>
@@ -140,7 +120,7 @@ export function WornStory({ pieces }: { pieces: Piece[] }) {
         <section ref={sectionRef} className={styles.zoom} aria-label={he ? 'הקולקציה' : 'The family of pieces'}>
           <div ref={gridRef} className={styles.grid}>
             {tiles.map((tile, i) => (
-              <Link key={`${tile.slug}-${i}`} to={`/piece/${tile.slug}`} className={i === HERO_CELL ? `${styles.cell} ${styles.heroCell}` : styles.cell}>
+              <Link key={`${tile.slug}-${i}`} to={`/piece/${tile.slug}/`} className={i === HERO_CELL ? `${styles.cell} ${styles.heroCell}` : styles.cell}>
                 <img src={tile.src} alt={tile.alt} loading="lazy" />
                 <span data-name className={styles.name}>
                   {tile.name}

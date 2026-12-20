@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PieceMedia } from '../data/types'
 import { useLanguage } from '../i18n/LanguageContext'
+import { Lightbox } from './Lightbox'
 import styles from './Gallery.module.css'
 
 interface GalleryProps {
@@ -29,8 +30,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
   // carousel's cap, since photos (and the zoom interaction) read fine
   // repeating directly. Swiping past either end lands on a clone that's
   // visually identical to the real slide it mirrors, at which point we
-  // silently snap scrollLeft onto the real one. See Carousel.tsx for the
-  // same technique with more detail.
+  // silently snap scrollLeft onto the real one.
   const trackItems = useMemo<TrackItem[]>(() => {
     if (items.length === 0) return []
     return [
@@ -39,6 +39,8 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
       { item: items[0], realIndex: 0 },
     ]
   }, [items])
+
+  const closeLightbox = useCallback(() => setZoomedIndex(null), [])
 
   const dragState = useRef<{ startX: number; startScrollLeft: number; moved: boolean } | null>(null)
 
@@ -73,8 +75,8 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomedIndex])
 
-  // Native listener, not React's onWheel — see Carousel.tsx for why
-  // (React's synthetic wheel handler is passive, so preventDefault is a no-op there).
+  // Native listener, not React's onWheel: React's synthetic wheel handler is
+  // passive, so preventDefault is a no-op there.
   const zoomedRef = useRef(zoomedIndex)
   zoomedRef.current = zoomedIndex
   useEffect(() => {
@@ -108,7 +110,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length])
 
-  // Physical-left/right, not mirrored by language direction — see Carousel.tsx.
+  // Physical-left/right, not mirrored by language direction .
   const visualStep = useCallback((towardVisualRight: boolean) => (dir === 'rtl' ? (towardVisualRight ? -1 : 1) : towardVisualRight ? 1 : -1), [dir])
   const goVisualLeft = useCallback(() => goToIndex(domIndexRef.current + visualStep(false)), [goToIndex, visualStep])
   const goVisualRight = useCallback(() => goToIndex(domIndexRef.current + visualStep(true)), [goToIndex, visualStep])
@@ -128,8 +130,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     [goVisualLeft, goVisualRight, zoomedIndex],
   )
 
-  // Measured from scrollLeft rather than IntersectionObserver — see Carousel.tsx
-  // for why: IO callbacks only report entries whose ratio just crossed the
+  // Measured from scrollLeft rather than IntersectionObserver: IO callbacks only report entries whose ratio just crossed the
   // threshold, not a full re-scan, which misidentifies the active slide.
   useEffect(() => {
     const track = trackRef.current
@@ -210,11 +211,11 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
                 {item.kind === 'photo' ? (
                   <img
                     ref={isRealFirst ? firstImageRef : undefined}
-                    className={zoomedIndex === realIndex ? `${styles.media} ${styles.zoomed}` : styles.media}
+                    className={styles.media}
                     src={item.large}
                     alt={item.alt[locale]}
                     loading={isRealFirst ? 'eager' : 'lazy'}
-                    onClick={() => setZoomedIndex((z) => (z === realIndex ? null : realIndex))}
+                    onClick={() => setZoomedIndex(realIndex)}
                   />
                 ) : (
                   <GalleryVideo item={item} active={realIndex === activeIndex} alt={item.alt[locale]} />
@@ -234,6 +235,13 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
           </button>
         )}
       </div>
+      {zoomedIndex !== null && items[zoomedIndex]?.kind === 'photo' && (
+        <Lightbox
+          src={(items[zoomedIndex] as Extract<PieceMedia, { kind: 'photo' }>).large}
+          alt={items[zoomedIndex].alt[locale]}
+          onClose={closeLightbox}
+        />
+      )}
       {items.length > 1 && (
         <div className={styles.thumbs} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
           {items.map((item, index) => (
@@ -242,7 +250,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
               type="button"
               role="tab"
               aria-selected={index === activeIndex}
-              aria-label={`${index + 1}`}
+              aria-label={locale === 'he' ? `תמונה ${index + 1} מתוך ${items.length}` : `Photo ${index + 1} of ${items.length}`}
               className={index === activeIndex ? `${styles.thumb} ${styles.thumbActive}` : styles.thumb}
               onClick={() => goToIndex(index + 1)}
             >

@@ -35,10 +35,12 @@
 }
 
 .back {
-  display: inline-block;
-  color: var(--color-grey);
-  font-size: 0.85rem;
-  margin-bottom: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-fg-muted);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-2);
 }
 
 .galleryWrap {
@@ -56,8 +58,8 @@
 
 .name {
   font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 1.75rem;
+  font-weight: 400;
+  font-size: 1.6rem;
 }
 
 .materials {
@@ -69,6 +71,12 @@
   font-size: 1.05rem;
   margin-top: var(--space-2);
   font-variant-numeric: tabular-nums;
+}
+
+.priceNote {
+  margin-top: var(--space-1);
+  font-size: 0.8rem;
+  color: var(--color-fg-muted);
 }
 
 .description {

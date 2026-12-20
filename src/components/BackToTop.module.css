@@ -19,6 +19,10 @@
   transition: opacity 0.35s ease, translate 0.35s ease, transform 0.2s ease;
 }
 
+:global(body.has-contact-bar) .button {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
 .visible {
   opacity: 1;
   translate: 0 0;

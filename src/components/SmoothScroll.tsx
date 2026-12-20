@@ -18,6 +18,14 @@ export function scrollToY(y: number) {
   else window.scrollTo({ top: y, behavior: 'smooth' })
 }
 
+/** Scrolls to the element with this id (offset for the fixed header). */
+export function scrollToId(id: string) {
+  const el = document.getElementById(id)
+  if (!el) return false
+  scrollToY(el.getBoundingClientRect().top + window.scrollY - 64)
+  return true
+}
+
 export function scrollToTop() {
   scrollToY(0)
 }
@@ -35,7 +43,7 @@ export function SmoothScroll() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 0.8,
       easing: (t) => Math.min(1, 1 - Math.pow(2, -10 * t)), // ease-out expo
       smoothWheel: true,
     })
@@ -58,7 +66,12 @@ export function SmoothScroll() {
   useEffect(() => {
     lenisInstance?.scrollTo(0, { immediate: true })
     window.scrollTo(0, 0)
-  }, [location.pathname])
+    // Arrived via a "/#section" link: wait for the page to render, then go there.
+    const id = location.hash.slice(1)
+    if (!id) return
+    const timer = window.setTimeout(() => scrollToId(id), 350)
+    return () => window.clearTimeout(timer)
+  }, [location.pathname, location.hash])
 
   return null
 }
