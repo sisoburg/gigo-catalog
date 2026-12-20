@@ -1,5 +1,13 @@
 :root {
-  /* Soft black / warm white — the whole palette. No accent color. */
+  /* Soft black / warm white, plus one brand red (the red of the "g" link
+     preview). Red is kept for two jobs only: actions (contact buttons, the
+     "view piece" link) and brand moments (the red footer band). Everything
+     else stays black and white so the red keeps its weight. */
+  --color-brand: #ce3a2c;
+  /* Darker step for small red text on warm white: #ce3a2c is 4.49:1 there,
+     just under the 4.5:1 that body-size text needs; this is 5.9:1. */
+  --color-brand-ink: #b02e22;
+  --color-on-brand: #ffffff;
   --color-bg: #f7f4ef;
   --color-bg-raised: #efebe3;
   --color-fg: #16140f;

@@ -112,7 +112,8 @@
 }
 
 .toggle button {
-  padding: 0.35rem 1rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 1.1rem;
   border-radius: 999px;
   font-family: var(--font-body);
   font-size: 0.85rem;
@@ -190,16 +191,19 @@
   border-radius: 999px;
   font-family: var(--font-body);
   font-size: 0.95rem;
-  color: var(--color-bg);
-  background: var(--color-fg);
-  transition: transform 0.3s var(--ease-signature);
+  font-weight: 600;
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+  transition: background-color 0.2s ease;
 }
 
-.primary:hover {
-  transform: translateY(-2px);
+.primary:hover,
+.primary:active {
+  background: var(--color-brand-ink);
 }
 
 .meet {
+  min-height: 2.75rem;
   font-family: var(--font-body);
   font-size: 0.9rem;
   color: var(--color-fg-muted);

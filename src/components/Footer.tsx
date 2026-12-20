@@ -1,5 +1,7 @@
+import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import logoWhite from '../assets/brand/logo-white.png'
 import noamPhoto from '../assets/about/noam.jpg'
 import ayalaPhoto from '../assets/about/ayala.jpg'
 import styles from './Footer.module.css'
@@ -9,10 +11,14 @@ import { WHATSAPP_NUMBERS, whatsappHref } from '../lib/contact'
 export function Footer() {
   const { locale } = useLanguage()
   const ref = useScrollReveal<HTMLDivElement>()
+  // A piece page should end on the piece, not on a full screen of bio: the
+  // About story shows on the home page only.
+  const onPiecePage = useLocation().pathname.startsWith('/piece/')
 
   return (
     <footer className={styles.footer}>
       <div ref={ref} className={styles.inner}>
+        {!onPiecePage && (
         <div id="about" className={styles.about}>
           <span className={styles.eyebrow}>{locale === 'he' ? 'אודות' : 'About'}</span>
 
@@ -52,6 +58,7 @@ export function Footer() {
             <figcaption>{locale === 'he' ? 'איילה' : 'Ayala'}</figcaption>
           </figure>
         </div>
+        )}
 
         <div className={styles.contact}>
           <span className={styles.eyebrow}>{locale === 'he' ? 'יצירת קשר' : 'Contact'}</span>
@@ -84,6 +91,14 @@ export function Footer() {
           </div>
         </div>
 
+      </div>
+
+      {/* The brand's red moment: the same red-field "g" as the link preview. */}
+      <div className={styles.band}>
+        <img className={styles.bandLogo} src={logoWhite} alt="GIGO" width={859} height={1225} loading="lazy" />
+        <a className={styles.bandHandle} href="https://www.instagram.com/gigo_jewelry/" target="_blank" rel="noopener noreferrer">
+          @GIGO_JEWELRY
+        </a>
         <p className={styles.copyright}>&copy; {new Date().getFullYear()} GIGO</p>
       </div>
     </footer>
