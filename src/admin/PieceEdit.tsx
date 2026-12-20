@@ -32,8 +32,13 @@ export function PieceEdit() {
     setSaving(true)
     setError(null)
     try {
+      // A new piece starts with a placeholder slug ("piece-1792657054618")
+      // because it has no name yet. Once it has an English name, give it a
+      // readable link instead. Only placeholder slugs are replaced, so a
+      // link that's already shared or indexed never changes behind your back.
+      const slug = /^piece-\d+$/.test(piece.slug) && slugify(piece.name_en) ? slugify(piece.name_en) : piece.slug
       await updatePiece(id, {
-        slug: piece.slug,
+        slug,
         name_en: piece.name_en,
         name_he: piece.name_he,
         materials_en: piece.materials_en,
@@ -43,6 +48,7 @@ export function PieceEdit() {
         price: piece.price,
         is_draft: piece.is_draft,
       })
+      if (slug !== piece.slug) setPiece((p) => (p ? { ...p, slug } : p))
       setShowSaved(true)
       setTimeout(() => setShowSaved(false), 3000)
     } catch (e) {
@@ -90,7 +96,7 @@ export function PieceEdit() {
         <div className="field">
           <label htmlFor="slug">URL slug</label>
           <input id="slug" type="text" {...field('slug')} />
-          <span className="helpText">Used in the piece's link. Letters, numbers, dashes only.</span>
+          <span className="helpText">Used in the piece's link. Letters, numbers, dashes only. A placeholder like "piece-1792…" is replaced with the English name when you save.</span>
         </div>
 
         <div className="fieldRow">
@@ -148,4 +154,8 @@ export function PieceEdit() {
       </div>
     </div>
   )
+}
+
+function slugify(text: string): string {
+  return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 }
