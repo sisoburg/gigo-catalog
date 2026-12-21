@@ -31,6 +31,8 @@
 }
 
 .imageZoomed {
+  display: block;
+  margin-inline: auto;
   max-width: none;
   max-height: none;
   width: 250vw;
@@ -72,4 +74,14 @@
   background: color-mix(in srgb, var(--color-bg) 85%, transparent);
   pointer-events: none;
   white-space: nowrap;
+}
+
+.seeThrough {
+  background: color-mix(in srgb, var(--color-fg) 65%, transparent);
+}
+
+/* Keep a margin around the photo so there is somewhere to click to leave. */
+.seeThrough .image:not(.imageZoomed) {
+  max-width: 90%;
+  max-height: 82%;
 }

@@ -1,23 +1,47 @@
 import { useLayoutEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { PieceMedia } from '../../data/types'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useScrollReveal } from '../../hooks/useScrollReveal'
 import { SectionTitle } from '../SectionTitle'
 import styles from './WornLayers.module.css'
 
-const MAX_ITEMS = 6
+import { WORN_MAX_SHOWN as MAX_ITEMS } from '../../data/wornLimit'
 
-/** Photos of the pieces being worn: a row you swipe. Deliberately not tied to
- *  page scrolling, which didn't work well on phones. */
+gsap.registerPlugin(ScrollTrigger)
+
+/** Photos from behind the scenes: an uneven collage whose tiles wipe open and
+ *  settle as they scroll into view. Not tied to scroll position afterwards. */
 export function WornLayers({ items }: { items: PieceMedia[] }) {
   const { locale } = useLanguage()
   const ref = useScrollReveal<HTMLDivElement>()
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      const frames = gsap.utils.toArray<HTMLElement>(':scope > div', grid)
+      gsap.set(frames, { clipPath: 'inset(100% 0% 0% 0%)' })
+      gsap.set(grid.querySelectorAll('img, video'), { scale: 1.3 })
+      ScrollTrigger.batch(frames, {
+        start: 'top 90%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power3.out', stagger: 0.12 })
+          gsap.to(batch.flatMap((f) => Array.from(f.querySelectorAll('img, video'))), { scale: 1, duration: 1.4, ease: 'power3.out', stagger: 0.12 })
+        },
+      })
+    }, grid)
+    return () => ctx.revert()
+  }, [items])
 
   return (
-    <section className={styles.section} aria-label={locale === 'he' ? 'יום-יום, עלינו' : 'Everyday, on us'}>
+    <section className={styles.section} aria-label={locale === 'he' ? 'מאחורי הקלעים' : 'Behind the scenes'}>
       <div ref={ref} className={styles.inner}>
-        <SectionTitle en="Everyday, on us" he="יום-יום, עלינו" />
-        <div className={styles.row} tabIndex={0}>
+        <SectionTitle en="Behind the scenes" he="מאחורי הקלעים" />
+        <div ref={gridRef} className={styles.grid}>
           {items.slice(0, MAX_ITEMS).map((media, i) => (
             <div key={i} className={styles.frame}>
               <Media media={media} />

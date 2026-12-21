@@ -1,26 +1,84 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
-import { useCatalog } from '../data/CatalogContext'
 import { whatsappHref } from '../lib/contact'
-import { lizaPhoto } from '../lib/lizaPhoto'
+import { LetterPairs } from '../components/custom/LetterPairs'
+import { ZoomImage } from '../components/custom/ZoomImage'
+import { Stepper, type Step } from '../components/custom/Stepper'
+import { HeroMark } from '../components/custom/HeroMark'
+import { scrollToId } from '../components/SmoothScroll'
+import lettersRing from '../assets/custom/liza-letters.jpg'
+import violinSource from '../assets/custom/violin-source.jpg'
+import violinRing from '../assets/custom/liza-violin.jpg'
+import violinModel from '../assets/custom/models/violine.glb?url'
+import pendantModel from '../assets/custom/models/names-pendant.glb?url'
+import drawing from '../assets/custom/aryeh-drawing.jpg'
+import drawingBracelet from '../assets/custom/aryeh-drawing-real.jpg'
+import fox from '../assets/custom/aryeh-image.jpg'
+import foxBracelet from '../assets/custom/aryeh-image-real.jpg'
 import styles from './Custom.module.css'
 
-// Drop bracelet.jpg or coin.jpg into src/assets/custom/ and it appears here.
-const photos = import.meta.glob('../assets/custom/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' }) as Record<string, string>
-const assetPhoto = (name: string) => Object.entries(photos).find(([path]) => path.includes(`/${name}.`))?.[1]
+// three.js is large; only this page's viewer needs it.
+const ModelViewer = lazy(() => import('../components/custom/ModelViewer'))
+// The signet face points along +x in the file: stand the band up, then turn the face forward.
+const VIOLIN_POSE: [number, number, number, 'YXZ'] = [-Math.PI / 2, -Math.PI / 2 + 0.2, 0, 'YXZ']
 
-const STEPS = [
-  { en: 'Send us your idea', he: 'שולחים לנו את הרעיון' },
-  { en: 'We agree on the design and price', he: 'מסכמים יחד על העיצוב והמחיר' },
-  { en: 'We make it', he: 'אנחנו מכינים אותו' },
+const PENDANT_POSE: [number, number, number, 'XYZ'] = [0, 0, 0, 'XYZ']
+
+const RING_STEPS: Step[] = [
+  {
+    title: { en: 'Send it', he: 'שולחים' },
+    body: { en: 'Two letters or a picture you love. A WhatsApp message is enough to begin.', he: 'שתי אותיות, או תמונה שאתם אוהבים. הודעת וואטסאפ מספיקה כדי להתחיל.' },
+  },
+  {
+    title: { en: 'We design it', he: 'מעצבים' },
+    body: { en: 'We shape your mark for the ring, and agree on the design and the price together.', he: 'אנחנו מתאימים את הסימן לטבעת, ומסכמים יחד על העיצוב והמחיר.' },
+  },
+  {
+    title: { en: 'We make it', he: 'מכינים' },
+    body: { en: 'Once you love it, we make your ring.', he: 'כשאתם אוהבים את התוצאה, אנחנו מכינים את הטבעת.' },
+  },
+]
+
+const BRACELET_STEPS: Step[] = [
+  {
+    title: { en: 'Send it', he: 'שולחים' },
+    body: { en: 'A drawing from the fridge door, or a picture. Just photograph it and send.', he: 'ציור מהמקרר, או תמונה. פשוט מצלמים ושולחים.' },
+  },
+  {
+    title: { en: 'We design it', he: 'מעצבים' },
+    body: { en: 'We fit it to the bracelet, and agree on the design and the price together.', he: 'אנחנו מתאימים אותו לצמיד, ומסכמים יחד על העיצוב והמחיר.' },
+  },
+  {
+    title: { en: 'We make it', he: 'מכינים' },
+    body: { en: 'Once you love it, we make your bracelet.', he: 'כשאתם אוהבים את התוצאה, אנחנו מכינים את הצמיד.' },
+  },
+]
+
+const OWN_STEPS: Step[] = [
+  {
+    title: { en: 'Send it', he: 'שולחים' },
+    body: { en: 'Names, a memory, a symbol. Tell us what it should hold.', he: 'שמות, זיכרון, סמל. ספרו לנו מה חשוב שיהיה בו.' },
+  },
+  {
+    title: { en: 'We design it', he: 'מעצבים' },
+    body: { en: 'We turn it into a design, and agree on it and on the price together.', he: 'אנחנו הופכים את זה לעיצוב, ומסכמים יחד עליו ועל המחיר.' },
+  },
+  {
+    title: { en: 'We make it', he: 'מכינים' },
+    body: { en: 'Once you love it, we make your piece.', he: 'כשאתם אוהבים את התוצאה, אנחנו מכינים את התכשיט.' },
+  },
+]
+
+const CHAPTERS = [
+  { id: 'liza', en: 'Liza ring', he: 'טבעת ליזה' },
+  { id: 'bracelet', en: 'Aryeh bracelet', he: 'צמיד אריה' },
+  { id: 'own', en: 'Your own design', he: 'עיצוב אישי' },
 ]
 
 export function Custom() {
   const { locale } = useLanguage()
   const he = locale === 'he'
-  const { pieces } = useCatalog()
-  const liza = lizaPhoto(pieces)
 
   useEffect(() => {
     const previous = document.title
@@ -30,66 +88,254 @@ export function Custom() {
     }
   }, [])
 
-  const options = [
-    {
-      id: 'liza',
-      show: true,
-      photo: liza?.medium,
-      alt: liza?.alt[locale] ?? '',
-      title: he ? 'טבעת ליזה' : 'Liza ring',
-      text: he ? 'בוחרים את האותיות או הציור שלכם.' : 'Choose your letters or a drawing.',
-    },
-    {
-      // Hidden until there is a photo to show.
-      id: 'bracelet',
-      show: Boolean(assetPhoto('bracelet')),
-      photo: assetPhoto('bracelet'),
-      alt: he ? 'צמיד עם ציור' : 'Bracelet with a drawing',
-      title: he ? 'צמיד עם ציור' : 'Drawing bracelet',
-      text: he ? 'הציור שלכם על צמיד.' : 'Your drawing on a bracelet.',
-    },
-    {
-      id: 'own',
-      show: true,
-      photo: assetPhoto('coin'),
-      alt: he ? 'תליון מטבע בעיצוב אישי' : 'Custom coin pendant',
-      title: he ? 'עיצוב אישי' : 'Your own design',
-      text: he ? 'יש לכם רעיון משלכם? נעצב אותו יחד.' : "Have something of your own in mind? We'll design it together.",
-    },
-  ].filter((o) => o.show)
-
   return (
     <main id="main" tabIndex={-1} className={styles.main}>
-      <Link to="/" className={styles.back}>
-        {he ? '← חזרה לקולקציה' : '← Back to collection'}
-      </Link>
-      <h1 className={styles.title}>{he ? 'בהתאמה אישית' : 'Make it yours'}</h1>
+      <div className={styles.hero}>
+        <div className={styles.heroInner}>
+          <div className={styles.heroText}>
+            <Link to="/" className={styles.back}>
+              {he ? '→ חזרה לקולקציה' : '← Back to collection'}
+            </Link>
+            <h1 className={styles.title}>{he ? 'לענוד את הסיפור שלכם' : 'Wear your own story'}</h1>
+            <p className={styles.lead}>
+              {he
+                ? 'אותיות, ציור, תמונה או רק רעיון. אנחנו הופכים אותם לתכשיט.'
+                : 'Letters, a drawing, a photo or only an idea. We turn it into jewelry.'}
+            </p>
+            <nav className={styles.chapters} aria-label={he ? 'התכשיטים בעמוד' : 'Pieces on this page'}>
+              {CHAPTERS.map((c) => (
+                <button key={c.id} type="button" onClick={() => scrollToId(c.id)}>
+                  {c[locale]}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className={styles.heroMark}>
+            <HeroMark />
+          </div>
+        </div>
+      </div>
 
-      {options.map((o) => (
-        <section key={o.id} className={styles.option}>
-          {o.photo && <img src={o.photo} alt={o.alt} className={styles.photo} />}
-          <h2 className={styles.name}>{o.title}</h2>
-          <p className={styles.text}>{o.text}</p>
-        </section>
-      ))}
+      <section className={styles.piece} aria-labelledby="liza">
+        <div className={styles.inner}>
+        <header className={styles.intro}>
+          <h2 id="liza" className={styles.name}>
+            {he ? (<><span>טבעת</span> ליזה</>) : (<>Liza <span>ring</span></>)}
+          </h2>
+          <p className={styles.tagline}>{he ? 'האותיות שלכם, שזורות זו בזו.' : 'Your initials, tangled for good.'}</p>
+          <p className={styles.text}>
+            {he
+              ? 'טבעת חותם עם פינה שמחכה לסימן שלכם: אותיות או תמונה.'
+              : 'A signet ring with a corner kept for your mark: letters or an image.'}
+          </p>
+        </header>
 
-      <ol className={styles.steps}>
-        {STEPS.map((step, i) => (
-          <li key={step.en}>
-            <span className={styles.number}>{i + 1}</span>
-            {step[locale]}
-          </li>
-        ))}
-      </ol>
+        <Stepper
+          steps={RING_STEPS}
+          label={he ? 'איך זה עובד: טבעת ליזה' : 'How it works: Liza ring'}
+          message={{ en: "Hi! I'd like a custom Liza ring: ", he: 'היי! אשמח לטבעת ליזה בהתאמה אישית: ' }}
+        />
 
-      <a
-        className={styles.button}
-        href={whatsappHref(locale, he ? 'היי! אשמח לתכשיט בהתאמה אישית: ' : "Hi! I'd like a custom piece: ")}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {he ? 'להתחיל בוואטסאפ' : 'Start on WhatsApp'}
-      </a>
+        <div className={styles.way}>
+          <h3 className={styles.wayName}>{he ? 'שתי אותיות, סימן אחד' : 'Two letters, one mark'}</h3>
+          <p className={styles.text}>
+            {he ? 'בחרו שתי אותיות, ואנחנו נשזור אותן.' : 'Pick two letters and we weave them together.'}
+          </p>
+          <div className={styles.letters}>
+            <LetterPairs />
+            <figure className={styles.figure}>
+              <ZoomImage
+                src={lettersRing}
+                width={1024}
+                height={620}
+                className={styles.wide}
+                alt={he ? 'טבעת ליזה מכסף עם שתי אותיות בתבליט' : 'Silver Liza ring with two raised letters'}
+              />
+              <figcaption>{he ? 'לדוגמה: טבעת עם אותיות' : 'Example: a lettered ring'}</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div className={styles.way}>
+          <h3 className={styles.wayName}>{he ? 'מתליון לטבעת' : 'From pendant to ring'}</h3>
+          <p className={styles.text}>
+            {he
+              ? 'תליון כינור ששלחו לנו הפך לתבליט קטן על הטבעת.'
+              : 'A violin pendant became a tiny relief on the ring.'}
+          </p>
+          <ol className={styles.journey}>
+            <li>
+              <figure className={styles.figure}>
+                <ZoomImage
+                  src={violinSource}
+                  width={640}
+                  height={800}
+                  className={styles.photo}
+                  alt={he ? 'תליון כסף בצורת כינור על שרשרת' : 'Silver violin-shaped pendant on a chain'}
+                />
+                <figcaption>{he ? '1. התמונה' : '1. The image'}</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure className={styles.figure}>
+                <Suspense fallback={<div className={styles.photo} />}>
+                  <ModelViewer
+                    url={violinModel}
+                    pose={VIOLIN_POSE}
+                    label={he ? 'מודל תלת־ממד של הטבעת. מסובבים בגרירה או במקשי החצים.' : '3D model of the ring. Drag or use the arrow keys to turn it.'}
+                  />
+                </Suspense>
+                <figcaption>{he ? '2. המודל: גררו לסיבוב, הקישו להגדלה' : '2. The 3D model: drag to turn, click to enlarge'}</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure className={styles.figure}>
+                <ZoomImage
+                  src={violinRing}
+                  width={640}
+                  height={800}
+                  className={styles.photo}
+                  alt={he ? 'טבעת ליזה עם תבליט כינור' : 'Liza ring with the violin relief'}
+                />
+                <figcaption>{he ? '3. הטבעת' : '3. The ring'}</figcaption>
+              </figure>
+            </li>
+          </ol>
+        </div>
+        </div>
+      </section>
+
+      <section className={`${styles.piece} ${styles.night}`} aria-labelledby="bracelet">
+        <div className={styles.inner}>
+        <header className={styles.intro}>
+          <h2 id="bracelet" className={styles.name}>
+            {he ? (<><span>צמיד</span> אריה</>) : (<>Aryeh <span>bracelet</span></>)}
+          </h2>
+          <p className={styles.tagline}>{he ? 'ציורים קטנים, לתמיד.' : 'Little drawings, kept forever.'}</p>
+          <p className={styles.text}>{he ? 'הציור או התמונה שלכם על צמיד.' : 'Your drawing or image on a bracelet.'}</p>
+        </header>
+
+        <Stepper
+          steps={BRACELET_STEPS}
+          label={he ? 'איך זה עובד: צמיד אריה' : 'How it works: Aryeh bracelet'}
+          message={{ en: "Hi! I'd like a custom Aryeh bracelet: ", he: 'היי! אשמח לצמיד אריה בהתאמה אישית: ' }}
+        />
+
+        <div className={styles.way}>
+          <h3 className={styles.wayName}>{he ? 'משרבוט למזכרת' : 'From scribble to keepsake'}</h3>
+          <p className={styles.text}>{he ? 'ציור של ילדים, חרוט על הצמיד.' : "A child's drawing, engraved on the bracelet."}</p>
+          <ol className={styles.pair}>
+            <li>
+              <figure className={styles.figure}>
+                <ZoomImage
+                  src={drawing}
+                  width={1100}
+                  height={800}
+                  className={styles.wide}
+                  alt={he ? 'ציור ילדים בטוש ורוד' : "A child's drawing in pink marker"}
+                />
+                <figcaption>{he ? '1. הציור' : '1. The drawing'}</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure className={styles.figure}>
+                <ZoomImage
+                  src={drawingBracelet}
+                  width={660}
+                  height={480}
+                  className={styles.wide}
+                  alt={he ? 'צמיד זהב עם הציור חרוט עליו' : 'Gold bracelet with the drawing engraved on it'}
+                />
+                <figcaption>{he ? '2. הצמיד' : '2. The bracelet'}</figcaption>
+              </figure>
+            </li>
+          </ol>
+        </div>
+
+        <div className={styles.way}>
+          <h3 className={styles.wayName}>{he ? 'שועל מחימר, על היד' : 'A clay fox, on your wrist'}</h3>
+          <p className={styles.text}>{he ? 'שועל מפוסל הפך לתבליט על הצמיד.' : 'A sculpted fox became a relief on the bracelet.'}</p>
+          <ol className={styles.pair}>
+            <li>
+              <figure className={styles.figure}>
+                <ZoomImage
+                  src={fox}
+                  width={1200}
+                  height={628}
+                  className={styles.wide}
+                  alt={he ? 'פסל שועל מחימר' : 'A fox modelled in clay'}
+                />
+                <figcaption>{he ? '1. התמונה' : '1. The image'}</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure className={styles.figure}>
+                <ZoomImage
+                  src={foxBracelet}
+                  width={1078}
+                  height={564}
+                  className={styles.wide}
+                  alt={he ? 'צמיד עם תבליט שועל' : 'Bracelet with a fox in relief'}
+                />
+                <figcaption>{he ? '2. הצמיד' : '2. The bracelet'}</figcaption>
+              </figure>
+            </li>
+          </ol>
+        </div>
+        </div>
+      </section>
+
+      <section className={`${styles.piece} ${styles.raised}`} aria-labelledby="own">
+        <div className={styles.inner}>
+        <header className={styles.intro}>
+          <h2 id="own" className={styles.name}>
+            {he ? (<><span>עיצוב</span> משלכם</>) : (<><span>Your</span> own design</>)}
+          </h2>
+          <p className={styles.tagline}>{he ? 'ספרו לנו סיפור, וניתן לו צורה.' : "Bring us a story. We'll give it a shape."}</p>
+          <p className={styles.text}>
+            {he ? 'תליון או כל דבר אחר. אפשר לעצב כל רעיון.' : 'A pendant or anything else. It can be any design.'}
+          </p>
+        </header>
+
+        <Stepper
+          steps={OWN_STEPS}
+          label={he ? 'איך זה עובד: עיצוב אישי' : 'How it works: your own design'}
+          message={{ en: "Hi! I'd like a piece designed for me: ", he: 'היי! אשמח לתכשיט בעיצוב אישי: ' }}
+        />
+
+        <div className={styles.way}>
+          <h3 className={styles.wayName}>{he ? 'שמות שצמחו לעץ' : 'Names that grew into a tree'}</h3>
+          <p className={styles.text}>
+            {he ? 'התליון הזה עוצב על בסיס שמות הילדים של הלקוח.' : "This pendant is based on the names of the customer's children."}
+          </p>
+          <figure className={`${styles.figure} ${styles.single}`}>
+            <Suspense fallback={<div className={styles.photo} />}>
+              <ModelViewer
+                url={pendantModel}
+                pose={PENDANT_POSE}
+                label={he ? 'מודל תלת־ממד של התליון. מסובבים בגרירה או במקשי החצים.' : '3D model of the pendant. Drag or use the arrow keys to turn it.'}
+              />
+            </Suspense>
+            <figcaption>{he ? 'גררו לסיבוב, הקישו להגדלה' : 'Drag to turn, click to enlarge'}</figcaption>
+          </figure>
+        </div>
+        </div>
+      </section>
+
+      <div className={styles.closing}>
+        <p className={styles.closingTitle}>{he ? 'ומה יספר שלכם?' : 'What will yours say?'}</p>
+        <a
+          className={styles.button}
+          href={whatsappHref(locale, he ? 'היי! אשמח לתכשיט בהתאמה אישית: ' : "Hi! I'd like a custom piece: ")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {he ? 'להתחיל בוואטסאפ' : 'Start on WhatsApp'}
+        </a>
+        <Link to="/" className={styles.home}>
+          {he ? '→ חזרה לעמוד הראשי' : '← Back to the main page'}
+        </Link>
+      </div>
     </main>
   )
 }

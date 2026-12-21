@@ -1,12 +1,11 @@
 .group {
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
 }
 
 .heading {
   margin: 0 0 var(--space-3);
-  padding-inline: var(--space-4);
+  /* Lines up with the page's centred 1200px column on wide screens. */
+  padding-inline: max(var(--space-4), calc((100% - 1200px) / 2));
   font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 400;
@@ -71,4 +70,13 @@
   font-size: 0.95rem;
   color: var(--color-fg-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Desktop: the row runs the full width of the page and melts away at both
+   edges, instead of being cut off in a hard line. */
+@media (min-width: 768px) {
+  .row {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
 }
