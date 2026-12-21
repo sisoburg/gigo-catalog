@@ -1,0 +1,129 @@
+.viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: radial-gradient(circle at 50% 40%, #4a463e, var(--color-fg));
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-bg);
+  font-size: 0.9rem;
+}
+
+.metals {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.metal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.metal[aria-pressed='true'] {
+  border-color: var(--color-fg);
+}
+
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+
+.silver {
+  background: #c9c7c2;
+}
+
+.gold {
+  background: #e0b558;
+}
+
+.frame {
+  position: relative;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.frame > .round,
+.modal > .round {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-fg) 65%, transparent);
+}
+
+.modal {
+  position: relative;
+  width: min(90vw, 56rem);
+  height: min(82dvh, 44rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+}
+
+.full {
+  border-radius: 0;
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  border: 0;
+}
+
+.zoom {
+  position: absolute;
+  right: var(--space-2);
+  bottom: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

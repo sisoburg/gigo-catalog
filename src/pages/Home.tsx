@@ -67,15 +67,7 @@ export function Home() {
         </div>
         <PieceRows pieces={pieces} />
       </section>
-      <ul className={styles.facts} aria-label={locale === 'he' ? 'טוב לדעת' : 'Good to know'}>
-        {(locale === 'he'
-          ? ['עבודת יד בישראל', 'כסף 925 וזהב', 'אבנים טבעיות', 'התאמה אישית']
-          : ['Handmade in Israel', '925 silver & gold', 'Natural stones', 'Custom orders']
-        ).map((f) => (
-          <li key={f}>{f}</li>
-        ))}
-      </ul>
-      <WornCustom pieces={pieces} />
+      <WornCustom />
       {layerMedia.length > 0 && <WornLayers items={layerMedia} />}
     </main>
   )

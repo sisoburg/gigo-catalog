@@ -1,0 +1,144 @@
+.stepper {
+  max-width: 40rem;
+  margin: var(--space-5) auto 0;
+}
+
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line runs from the first dot's centre to the last one's. */
+.track::before,
+.track::after {
+  content: '';
+  position: absolute;
+  top: 1.4rem;
+  inset-inline: calc(50% / var(--count));
+  height: 2px;
+  background: var(--color-line);
+}
+
+.track::after {
+  background: var(--color-brand);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-signature);
+}
+
+:global([dir='rtl']) .track::after {
+  transform-origin: right;
+}
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0 0.25rem;
+  color: var(--color-grey);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 2px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--stepper-ground, var(--color-bg));
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    scale 0.35s var(--ease-signature);
+}
+
+.node:hover .dot {
+  border-color: var(--color-brand);
+}
+
+.reached {
+  color: var(--color-fg);
+}
+
+.reached .dot {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.node[aria-current='step'] .dot {
+  scale: 1.18;
+}
+
+.title {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.panel {
+  display: grid;
+  place-items: center;
+  min-height: 5.5rem;
+  padding: var(--space-3) var(--space-2);
+}
+
+.body {
+  max-width: 30rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 3.4vw, 1.45rem);
+  font-weight: 300;
+  line-height: 1.4;
+  text-wrap: balance;
+  animation: enter 0.5s var(--ease-signature) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.7rem;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 600;
+}
+
+.next:hover {
+  background: var(--color-brand-ink);
+}
+
+/* WhatsApp's own green, so it reads as "this opens a chat". Dark text: white
+   on this green is too faint to read. */
+.whatsapp,
+.whatsapp:hover {
+  background: var(--color-whatsapp);
+  color: var(--color-on-whatsapp);
+}
+
+.whatsapp:hover {
+  filter: brightness(1.08);
+}

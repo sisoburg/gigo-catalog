@@ -1,45 +1,196 @@
 .section {
-  padding: 0 var(--space-4) var(--space-6);
-}
-
-.teaser {
+  --D: clamp(640px, 80vw, 1100px);
+  position: relative;
+  min-height: calc(var(--D) * 0.86);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  max-width: 480px;
-  margin-inline: auto;
-  padding: var(--space-3);
-  border: 1px solid var(--color-line);
-  background: var(--color-bg-raised);
+  overflow: hidden;
+  padding: var(--space-6) var(--space-4);
 }
 
-.photo {
-  flex: 0 0 auto;
-  width: 96px;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
+.layout {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+/* The dial is one big circle whose centre sits past the right edge of the page,
+   so only an arc of it shows. Pieces ride its rim and turn slowly. */
+/* The crop region: whatever sticks out of it is simply not seen. */
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dial {
+  position: absolute;
+  width: var(--D);
+  height: var(--D);
+  right: calc(var(--D) * -0.34);
+  top: 50%;
+  margin-top: calc(var(--D) * -0.5);
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-brand);
+  border-radius: 50%;
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+  animation: spin 90s linear infinite;
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+
+.jewel {
+  position: absolute;
+  top: -7.5%;
+  left: 50%;
+  width: 15%;
+  aspect-ratio: 1;
+  margin-left: -7.5%;
+  /* Cancel the slot's angle and the orbit's turn so the piece never tips over. */
+  animation: upright 90s linear infinite;
+}
+
+.float {
+  width: 100%;
+  height: 100%;
+  animation: bob 5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.float img,
+.placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(22, 20, 15, 0.22));
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes upright {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(calc(var(--a) * -1 - 360deg));
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
 }
 
 .text {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 26rem;
+  /* Physical left in both languages: the dial owns the right edge. */
+  margin-right: auto;
+  padding-block: var(--space-5);
+  text-align: start;
 }
 
-.title {
+.eyebrow {
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
+  color: var(--color-brand-ink);
 }
 
 .lead {
-  font-size: 0.9rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.more {
   color: var(--color-fg-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-wrap: balance;
 }
 
 .cue {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.5rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 999px;
   color: var(--color-brand-ink);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cue:hover {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.cue:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 3px;
+}
+
+/* Phone: text first, then the dial in its own crop region underneath. */
+@media (max-width: 859px) {
+  .section {
+    --D: 560px;
+    min-height: 0;
+    display: block;
+    padding-bottom: 0;
+  }
+  .layout {
+    padding-bottom: calc(var(--D) * 0.86);
+  }
+  .frame {
+    inset: auto 0 0 0;
+    height: calc(var(--D) * 0.86);
+  }
+  .text {
+    max-width: none;
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .jewel,
+  .float {
+    animation: none;
+  }
+  .jewel {
+    transform: rotate(calc(var(--a) * -1));
+  }
 }

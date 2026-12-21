@@ -47,7 +47,8 @@ export function SiteHeader() {
     }
   }, [])
 
-  const overHero = pathname === '/' && !scrolled
+  // The home page opens on photos, the custom page on brand red.
+  const overHero = (pathname === '/' || pathname.startsWith('/custom')) && !scrolled
   const className = [styles.header, scrolled && styles.scrolled, overHero && styles.overHero, hidden && styles.hidden]
     .filter(Boolean)
     .join(' ')
