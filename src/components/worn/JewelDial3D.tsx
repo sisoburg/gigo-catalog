@@ -25,9 +25,10 @@ const SIZE_STOPS: [number, number][] = [
   [107, 0],
   [180, 0],
 ]
-function sizeAt(phi: number): number {
-  // phi is clockwise from 12 o'clock, so 9 o'clock is 3π/2.
-  const deg = Math.abs((((phi * 180) / Math.PI - 270) % 360 + 540) % 360 - 180)
+function sizeAt(phi: number, centerDeg: number): number {
+  // phi is clockwise from 12 o'clock. centerDeg is the middle of the visible arc:
+  // 270 (9 o'clock) beside the text on desktop, 0 (12 o'clock) under the text on phones.
+  const deg = Math.abs((((phi * 180) / Math.PI - centerDeg) % 360 + 540) % 360 - 180)
   for (let i = 1; i < SIZE_STOPS.length; i++) {
     const [d1, v1] = SIZE_STOPS[i]
     const [d0, v0] = SIZE_STOPS[i - 1]
@@ -65,6 +66,7 @@ export default function JewelDial3D() {
     const host = hostRef.current
     if (!host) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const phone = window.matchMedia('(max-width: 859px)') // same breakpoint as the CSS: the dial sits under the text
 
     let renderer: THREE.WebGLRenderer
     try {
@@ -116,7 +118,7 @@ export default function JewelDial3D() {
         const phi = (i / pieces.length) * Math.PI * 2 + orbit // clockwise from the top, like the CSS dial
         const y = Math.cos(phi) * radius + (reduced ? 0 : Math.sin(t * 1.3 + i) * 4)
         const x = Math.sin(phi) * radius
-        const fade = sizeAt(phi)
+        const fade = sizeAt(phi, phone.matches ? 0 : 270)
         mesh.scale.setScalar(((dial() * PIECE_SIZE) / 2) * (sizes.get(mesh) ?? 1) * fade)
         mesh.visible = fade > 0.01
         mesh.position.set(x, y, 0)
