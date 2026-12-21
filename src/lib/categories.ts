@@ -1,8 +1,7 @@
 export const CATEGORIES = [
   { id: 'rings', en: 'Rings', he: 'טבעות' },
-  { id: 'necklaces', en: 'Necklaces', he: 'שרשראות ותליונים' },
+  { id: 'necklaces', en: 'Necklaces & Bracelets', he: 'שרשראות וצמידים' },
   { id: 'earrings', en: 'Earrings', he: 'עגילים' },
-  { id: 'bracelets', en: 'Bracelets', he: 'צמידים' },
 ] as const
 
 export type CategoryId = (typeof CATEGORIES)[number]['id']
@@ -28,5 +27,7 @@ const BY_SLUG: Record<string, CategoryId> = {
 }
 
 export function categoryOf(slug: string, saved?: string | null): CategoryId | undefined {
-  return CATEGORIES.find((c) => c.id === saved)?.id ?? BY_SLUG[slug]
+  // Bracelets share the necklaces row; pieces saved before that still say so.
+  const id = saved === 'bracelets' ? 'necklaces' : saved
+  return CATEGORIES.find((c) => c.id === id)?.id ?? BY_SLUG[slug]
 }

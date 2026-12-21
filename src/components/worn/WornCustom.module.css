@@ -166,17 +166,26 @@
 /* Phone: text first, then the dial in its own crop region underneath. */
 @media (max-width: 859px) {
   .section {
-    --D: 560px;
+    --D: 520px;
     min-height: 0;
     display: block;
     padding-bottom: 0;
   }
   .layout {
-    padding-bottom: calc(var(--D) * 0.86);
+    padding-bottom: calc(var(--D) * 0.76);
   }
+  /* The dial sits under the text, centred, and only its top arc shows. */
   .frame {
     inset: auto 0 0 0;
-    height: calc(var(--D) * 0.86);
+    height: calc(var(--D) * 0.76);
+  }
+  .dial {
+    right: auto;
+    left: 50%;
+    margin-left: calc(var(--D) * -0.5);
+    top: auto;
+    margin-top: 0;
+    bottom: calc(var(--D) * -0.4);
   }
   .text {
     max-width: none;
