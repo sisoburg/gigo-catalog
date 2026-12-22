@@ -54,6 +54,19 @@ const SLOTS: { model: number; gold: boolean; scale?: number }[] = [
   { model: 9, gold: false },
   { model: 3, gold: true },
 ]
+/** Models that are rings (their hole runs along the model's local Z axis). Some of
+ *  these get threaded onto the red circle for a while, like a bead on a string. */
+const RING_MODELS = new Set([1, 3, 4, 5, 7])
+const THREAD_ONE_IN = 3 // about one pass in three of each ring is threaded
+const THREAD_AXIS_Z = 0.3 // tilt the hole a little towards the viewer so the string is visibly inside it
+function threaded(slot: number, pass: number): boolean {
+  const h = Math.sin(slot * 12.9898 + pass * 78.233) * 43758.5453
+  return Math.floor((h - Math.floor(h)) * THREAD_ONE_IN) === 0
+}
+const smooth = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return k * k * (3 - 2 * k)
+}
 const PIECE_SIZE = 0.19 // of the dial's diameter
 const PAD = 0.3 // the canvas extends this far past the dial on every side so big pieces on the rim are never cut off
 
@@ -78,6 +91,11 @@ export default function JewelDial3D() {
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     host.appendChild(renderer.domElement)
+    // The red circle is drawn here (not in CSS) so rings can really sit on it.
+    host.parentElement?.querySelector<HTMLElement>('[data-ring]')?.style.setProperty('display', 'none')
+    const brand = getComputedStyle(host).getPropertyValue('--color-brand').trim() || '#ce3a2c'
+    const stringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(brand), toneMapped: false })
+    const string = new THREE.Mesh(new THREE.BufferGeometry(), stringMat)
     renderer.domElement.style.cssText = 'width:100%;height:100%;display:block'
 
     const scene = new THREE.Scene()
@@ -86,6 +104,7 @@ export default function JewelDial3D() {
     const key = new THREE.DirectionalLight(0xffffff, 1.4)
     key.position.set(-1, 2, 3)
     scene.add(key)
+    scene.add(string)
 
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000)
     const silver = new THREE.MeshStandardMaterial({ color: 0xdcdad5, metalness: 1, roughness: 0.28, envMapIntensity: 1.15 })
@@ -108,21 +127,49 @@ export default function JewelDial3D() {
       camera.top = size / 2
       camera.bottom = -size / 2
       camera.updateProjectionMatrix()
+      string.geometry.dispose()
+      string.geometry = new THREE.TorusGeometry(dial() / 2, 1, 6, 360) // 2px line, like the old CSS border
       for (const p of pieces) p.scale.setScalar(((dial() * PIECE_SIZE) / 2) * (sizes.get(p) ?? 1))
     }
+
+    const tumble = new THREE.Euler()
+    const axis = new THREE.Vector3()
+    const Z = new THREE.Vector3(0, 0, 1)
+    const aligned = new THREE.Quaternion()
+    const spin = new THREE.Quaternion()
 
     const draw = (t: number) => {
       const orbit = reduced ? 0 : (t / ORBIT_SECONDS) * Math.PI * 2
       const radius = dial() / 2
       pieces.forEach((mesh, i) => {
         const phi = (i / pieces.length) * Math.PI * 2 + orbit // clockwise from the top, like the CSS dial
-        const y = Math.cos(phi) * radius + (reduced ? 0 : Math.sin(t * 1.3 + i) * 4)
-        const x = Math.sin(phi) * radius
-        const fade = sizeAt(phi, phone.matches ? 0 : 270)
+        const centerDeg = phone.matches ? 0 : 270
+        const fade = sizeAt(phi, centerDeg)
         mesh.scale.setScalar(((dial() * PIECE_SIZE) / 2) * (sizes.get(mesh) ?? 1) * fade)
         mesh.visible = fade > 0.01
+
+        // Threaded rings: while on the visible arc, turn the ring so the red circle runs through its hole.
+        const slot = mesh.userData.slot as number
+        let w = 0
+        if (!reduced && RING_MODELS.has(SLOTS[slot].model)) {
+          const pass = Math.floor((phi - (centerDeg * Math.PI) / 180) / (Math.PI * 2) + 0.5)
+          if (threaded(slot, pass)) {
+            const deg = Math.abs((((phi * 180) / Math.PI - centerDeg) % 360 + 540) % 360 - 180)
+            w = 1 - smooth(32, 52, deg)
+          }
+        }
+        const y = Math.cos(phi) * radius + (reduced ? 0 : Math.sin(t * 1.3 + i) * 4 * (1 - w))
+        const x = Math.sin(phi) * radius
         mesh.position.set(x, y, 0)
-        mesh.rotation.set(0.45, reduced ? 0.6 : t * 0.7 + i * 1.1, 0.12)
+        tumble.set(0.45, reduced ? 0.6 : t * 0.7 + i * 1.1, 0.12)
+        mesh.quaternion.setFromEuler(tumble)
+        if (w > 0) {
+          axis.set(Math.cos(phi), -Math.sin(phi), THREAD_AXIS_Z).normalize() // along the circle's tangent
+          aligned.setFromUnitVectors(Z, axis)
+          spin.setFromAxisAngle(Z, t * 0.9 + i)
+          aligned.multiply(spin)
+          mesh.quaternion.slerp(aligned, w)
+        }
       })
       renderer.render(scene, camera)
     }
@@ -188,6 +235,8 @@ export default function JewelDial3D() {
       resizeObserver.disconnect()
       if (raf) cancelAnimationFrame(raf)
       geometries.forEach((g) => g?.dispose())
+      string.geometry.dispose()
+      stringMat.dispose()
       silver.dispose()
       gold.dispose()
       pmrem.dispose()

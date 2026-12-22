@@ -22,6 +22,8 @@ interface Props {
   url: string
   pose: Pose
   label: string
+  /** Which metal it starts in. */
+  startMetal?: Metal
 }
 
 /** A single piece the visitor can turn around and switch between metals.
@@ -29,7 +31,7 @@ interface Props {
 export default function ModelViewer(props: Props) {
   const { locale } = useLanguage()
   const he = locale === 'he'
-  const [metal, setMetal] = useState<Metal>('silver')
+  const [metal, setMetal] = useState<Metal>(props.startMetal ?? 'silver')
   const [open, setOpen] = useState(false)
   const openRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)

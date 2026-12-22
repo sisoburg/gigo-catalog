@@ -130,15 +130,3 @@
 .next:hover {
   background: var(--color-brand-ink);
 }
-
-/* WhatsApp's own green, so it reads as "this opens a chat". Dark text: white
-   on this green is too faint to read. */
-.whatsapp,
-.whatsapp:hover {
-  background: var(--color-whatsapp);
-  color: var(--color-on-whatsapp);
-}
-
-.whatsapp:hover {
-  filter: brightness(1.08);
-}

@@ -277,22 +277,8 @@
   text-wrap: balance;
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
+.cta {
   margin-top: var(--space-4);
-  min-height: 3.25rem;
-  padding-inline: 2.2rem;
-  border-radius: 999px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--color-on-whatsapp);
-  background: var(--color-whatsapp);
-}
-
-.button:hover,
-.button:active {
-  filter: brightness(1.08);
 }
 
 @media (min-width: 860px) {

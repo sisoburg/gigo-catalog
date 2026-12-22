@@ -29,7 +29,7 @@ export function WornCustom() {
     <section className={styles.section}>
       <div className={styles.frame} aria-hidden="true">
         <div className={styles.dial}>
-          <div className={styles.ring} />
+          <div className={styles.ring} data-ring />
           {MODEL_COUNT > 0 ? (
             <Suspense fallback={null}>
               <JewelDial3D />

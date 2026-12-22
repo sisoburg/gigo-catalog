@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  fetchFilmstripItems,
-  fetchAllMediaForBrowsing,
-  addFilmstripItem,
-  removeFilmstripItem,
-  reorderFilmstripItems,
-  updateFilmstripItem,
-  fetchAllPieces,
-  fetchMediaForPiece,
+  fetchWornItems,
+  addWornItem,
+  removeWornItem,
+  reorderWornItems,
+  updateWornItem,
   uploadToStorage,
-  insertMediaRow,
   publicUrl,
-  type PieceRow,
-  type FilmstripItemWithMedia,
-  type BrowsableMedia,
+  type WornItemRow,
 } from './adminData'
 import { loadImage, processPhoto, blobContentType, blobExt, type ProcessedPhoto } from './imagePipeline'
 import { loadVideoMeta, captureVideoPoster } from './videoPipeline'
@@ -25,17 +19,12 @@ import { WORN_MAX_SHOWN } from '../data/wornLimit'
 const MAX_SHOWN = WORN_MAX_SHOWN
 
 export function WornSettings() {
-  const [items, setItems] = useState<FilmstripItemWithMedia[] | null>(null)
+  const [items, setItems] = useState<WornItemRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
-  const [browserOpen, setBrowserOpen] = useState(false)
-  const [browseMedia, setBrowseMedia] = useState<BrowsableMedia[] | null>(null)
-  const [addingId, setAddingId] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   // Upload flow
-  const [pieces, setPieces] = useState<PieceRow[]>([])
-  const [uploadPieceId, setUploadPieceId] = useState('')
   const [uploading, setUploading] = useState(false)
   const [pendingImage, setPendingImage] = useState<{ src: string; img: HTMLImageElement } | null>(null)
   const [queue, setQueue] = useState<File[]>([]) // photos still waiting to be cropped
@@ -45,9 +34,9 @@ export function WornSettings() {
 
   const load = useCallback(async () => {
     try {
-      setItems(await fetchFilmstripItems())
+      setItems(await fetchWornItems())
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load')
+      setError(e instanceof Error ? e.message : 'Failed to load (has the worn_items migration been applied?)')
     }
   }, [])
 
@@ -55,44 +44,11 @@ export function WornSettings() {
     load()
   }, [load])
 
-  async function openBrowser() {
-    setBrowserOpen(true)
-    if (pieces.length === 0) {
-      try {
-        const all = await fetchAllPieces()
-        setPieces(all)
-        setUploadPieceId((cur) => cur || all[0]?.id || '')
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Failed to load pieces')
-      }
-    }
-    if (!browseMedia) {
-      try {
-        setBrowseMedia(await fetchAllMediaForBrowsing())
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Failed to load media')
-      }
-    }
-  }
-
-  async function handleAdd(mediaId: string) {
-    setAddingId(mediaId)
-    try {
-      // size/layer are unused now (the site styles each image itself).
-      await addFilmstripItem(mediaId, 'tall', 'base', true)
-      await load()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to add')
-    } finally {
-      setAddingId(null)
-    }
-  }
-
   async function handleToggle(id: string, visible: boolean) {
     setError(null)
     setItems((prev) => prev && prev.map((i) => (i.id === id ? { ...i, is_visible: visible } : i)))
     try {
-      await updateFilmstripItem(id, { is_visible: visible })
+      await updateWornItem(id, { is_visible: visible })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to update')
       load()
@@ -102,14 +58,14 @@ export function WornSettings() {
   async function handleRemove(id: string) {
     setItems((prev) => prev && prev.filter((i) => i.id !== id))
     try {
-      await removeFilmstripItem(id)
+      await removeWornItem(id)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to remove')
       load()
     }
   }
 
-  // --- upload new media (attached to a piece, since every photo belongs to one) ---
+  // --- upload new media (WORN owns its files; nothing is attached to a piece) ---
   async function handlePhotoPick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
@@ -139,41 +95,24 @@ export function WornSettings() {
   }
 
   async function closeAndReload() {
-    setBrowseMedia(null)
-    setBrowserOpen(false)
     await load()
   }
 
-  async function addUploaded(mediaId: string) {
-    await addFilmstripItem(mediaId, 'tall', 'base', true)
-  }
-
   async function handleCropConfirm(crop: Area) {
-    if (!pendingImage || !uploadPieceId) return
+    if (!pendingImage) return
     setUploading(true)
     setError(null)
     try {
       const processed: ProcessedPhoto = await processPhoto(pendingImage.img, crop)
       const id = crypto.randomUUID()
-      const base = `pieces/${uploadPieceId}/${id}`
+      const base = `worn/${id}`
       const [pThumb, pMedium, pLarge] = await Promise.all([
         uploadToStorage(`${base}-thumb.${blobExt(processed.thumbnail)}`, processed.thumbnail, blobContentType(processed.thumbnail)),
         uploadToStorage(`${base}-medium.${blobExt(processed.medium)}`, processed.medium, blobContentType(processed.medium)),
         uploadToStorage(`${base}-large.${blobExt(processed.large)}`, processed.large, blobContentType(processed.large)),
       ])
-      const existing = await fetchMediaForPiece(uploadPieceId)
-      await insertMediaRow({
-        id,
-        piece_id: uploadPieceId,
-        kind: 'photo',
-        path_thumbnail: pThumb,
-        path_medium: pMedium,
-        path_large: pLarge,
-        sort_order: existing.length,
-        is_cover: existing.length === 0,
-      })
+      await addWornItem({ id, kind: 'photo', path_thumbnail: pThumb, path_medium: pMedium, path_large: pLarge })
       URL.revokeObjectURL(pendingImage.src)
-      await addUploaded(id)
       setPendingImage(null)
       await showNextPhoto(queue)
     } catch (err) {
@@ -194,7 +133,7 @@ export function WornSettings() {
   async function handleVideoPick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
-    if (files.length === 0 || !uploadPieceId) return
+    if (files.length === 0) return
     setUploading(true)
     setError(null)
     const failed: string[] = []
@@ -215,23 +154,13 @@ export function WornSettings() {
       const { video } = await loadVideoMeta(file)
       const poster = await captureVideoPoster(video)
       const id = crypto.randomUUID()
-      const base = `pieces/${uploadPieceId}/${id}`
+      const base = `worn/${id}`
       const [pVideo, pPoster] = await Promise.all([
         uploadToStorage(`${base}-video.mp4`, file, file.type || 'video/mp4'),
         uploadToStorage(`${base}-poster.${blobExt(poster)}`, poster, blobContentType(poster)),
       ])
-      const existing = await fetchMediaForPiece(uploadPieceId)
-      await insertMediaRow({
-        id,
-        piece_id: uploadPieceId,
-        kind: 'video',
-        path_video: pVideo,
-        path_poster: pPoster,
-        sort_order: existing.length,
-        is_cover: existing.length === 0,
-      })
+      await addWornItem({ id, kind: 'video', path_video: pVideo, path_poster: pPoster })
       URL.revokeObjectURL(video.src)
-      await addUploaded(id)
     }
   }
 
@@ -271,7 +200,7 @@ export function WornSettings() {
         window.removeEventListener('pointerup', onUp)
         setDraggingId(null)
         setItems((prev) => {
-          if (prev) reorderFilmstripItems(prev.map((r) => r.id)).catch((e) => setError(e instanceof Error ? e.message : 'Reorder failed'))
+          if (prev) reorderWornItems(prev.map((r) => r.id)).catch((e) => setError(e instanceof Error ? e.message : 'Reorder failed'))
           return prev
         })
       }
@@ -286,18 +215,24 @@ export function WornSettings() {
   const overLimitIds = new Set(
     (items ?? []).filter((i) => i.is_visible).slice(MAX_SHOWN).map((i) => i.id),
   )
-  const selectedMediaIds = new Set((items ?? []).map((i) => i.media_id))
-
+  
   return (
     <div>
       <div className="toolbar">
         <h2 style={{ fontSize: '1rem' }}>WORN section</h2>
-        <button className="btn" type="button" onClick={openBrowser}>
-          + Add media
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button className="btn" type="button" disabled={uploading} onClick={() => photoInputRef.current?.click()}>
+            {uploading ? <span className="spinner" /> : '+ Photos'}
+          </button>
+          <button className="btn secondary" type="button" disabled={uploading} onClick={() => videoInputRef.current?.click()}>
+            + Videos
+          </button>
+          <input ref={photoInputRef} type="file" accept="image/*" multiple hidden onChange={handlePhotoPick} />
+          <input ref={videoInputRef} type="file" accept="video/*" multiple hidden onChange={handleVideoPick} />
+        </div>
       </div>
       <p className="helpText">
-        Pick the images for the homepage "WORN" scroll — the site shows at most {MAX_SHOWN} at once: the first {MAX_SHOWN} that are switched on, in the order below. Any switched-on image past that is marked "Not shown on site". Use the checkbox on each row to show or hide it (hidden ones stay in the list so you can bring them back). Drag to reorder. If nothing is shown, the site auto-picks.
+        Pick the images for the homepage "WORN" scroll — the site shows at most {MAX_SHOWN} at once: the first {MAX_SHOWN} that are switched on, in the order below. Any switched-on image past that is marked "Not shown on site". Use the checkbox on each row to show or hide it (hidden ones stay in the list so you can bring them back). Drag to reorder. These images belong only to this section — they are not attached to any piece. If nothing is shown, the site auto-picks photos from the pieces.
       </p>
 
       <p className="helpText" style={{ fontWeight: 600 }}>
@@ -310,7 +245,7 @@ export function WornSettings() {
       {!items ? (
         <span className="spinner" />
       ) : items.length === 0 ? (
-        <p className="helpText">No curated items yet — the site is auto-picking photos per piece.</p>
+        <p className="helpText">No images yet — the site is auto-picking photos per piece.</p>
       ) : (
         <div ref={containerRef}>
           {items.map((item) => (
@@ -318,20 +253,13 @@ export function WornSettings() {
               <span className="grip" onPointerDown={onGripPointerDown(item.id)} title="Drag to reorder">
                 ⠿
               </span>
-              {item.media.kind === 'photo' ? (
-                item.media.path_thumbnail ? (
-                  <img className="thumb" src={publicUrl(item.media.path_thumbnail)} alt="" />
-                ) : (
-                  <div className="thumb" />
-                )
-              ) : item.media.path_poster ? (
-                <img className="thumb" src={publicUrl(item.media.path_poster)} alt="" />
+              {(item.kind === 'photo' ? item.path_thumbnail : item.path_poster) ? (
+                <img className="thumb" src={publicUrl((item.kind === 'photo' ? item.path_thumbnail : item.path_poster)!)} alt="" />
               ) : (
                 <div className="thumb" />
               )}
               <div className="info">
-                <div className="name">{item.media.piece_name || 'Untitled'}</div>
-                <div className="meta">{item.media.kind === 'video' ? 'Video' : 'Photo'}</div>
+                <div className="name">{item.kind === 'video' ? 'Video' : 'Photo'}</div>
               </div>
               <div className="actions" style={{ flexWrap: 'wrap' }}>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
@@ -351,78 +279,6 @@ export function WornSettings() {
         </div>
       )}
 
-      {browserOpen && (
-        <div className="cropOverlay">
-          <div style={{ padding: '0.75rem 1rem', background: '#111', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ color: '#fff', fontWeight: 600 }}>Add to WORN</span>
-            <button className="btn secondary small" type="button" onClick={() => setBrowserOpen(false)} style={{ color: '#fff', borderColor: '#555' }}>
-              Close
-            </button>
-          </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: 'var(--a-bg)' }}>
-            <div style={{ marginBottom: '1rem' }}>
-              <strong>Upload new</strong>
-              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginTop: '0.4rem' }}>
-                <label>
-                  Belongs to piece:{' '}
-                  <select value={uploadPieceId} onChange={(e) => setUploadPieceId(e.target.value)}>
-                    {pieces.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name_en || 'Untitled'}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button className="btn secondary small" type="button" disabled={uploading || !uploadPieceId} onClick={() => photoInputRef.current?.click()}>
-                  {uploading ? <span className="spinner" /> : '+ Upload photo'}
-                </button>
-                <button className="btn secondary small" type="button" disabled={uploading || !uploadPieceId} onClick={() => videoInputRef.current?.click()}>
-                  {uploading ? <span className="spinner" /> : '+ Upload video'}
-                </button>
-                <input ref={photoInputRef} type="file" accept="image/*" multiple hidden onChange={handlePhotoPick} />
-                <input ref={videoInputRef} type="file" accept="video/*" multiple hidden onChange={handleVideoPick} />
-              </div>
-              <p className="helpText">You can pick several files at once; photos are cropped one after another (cancel skips that photo). The upload is saved to that piece's gallery too, and added to WORN automatically.</p>
-            </div>
-            <strong>Or pick an existing one</strong>
-            {!browseMedia ? (
-              <span className="spinner" />
-            ) : (
-              <div className="mediaGrid">
-                {browseMedia.map((m) => {
-                  const already = selectedMediaIds.has(m.id)
-                  const thumb = m.kind === 'photo' ? m.path_thumbnail : m.path_poster
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className="mediaItem"
-                      disabled={already || addingId === m.id}
-                      onClick={() => handleAdd(m.id)}
-                      style={{ cursor: already ? 'default' : 'pointer', border: 'none', padding: 0, opacity: already ? 0.4 : 1 }}
-                      title={already ? 'Already in WORN' : `Add ${m.piece_name}`}
-                    >
-                      {thumb ? <img src={publicUrl(thumb)} alt="" /> : <div style={{ width: '100%', height: '100%' }} />}
-                      <div className="mediaActions">
-                        <span />
-                        {already ? (
-                          <span className="coverBadge">ADDED</span>
-                        ) : addingId === m.id ? (
-                          <span className="coverBadge">
-                            <span className="spinner" style={{ borderTopColor: '#000', borderColor: 'rgba(0,0,0,0.2)' }} />
-                          </span>
-                        ) : (
-                          <span className="coverBadge">{m.piece_name || 'Untitled'}</span>
-                        )}
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
       {pendingImage && photoTotal > 1 && (
         <div style={{ position: 'fixed', top: 8, left: '50%', transform: 'translateX(-50%)', zIndex: 1000, background: '#fff', padding: '0.3rem 0.8rem', borderRadius: 6, fontWeight: 600 }}>
           Photo {photoTotal - queue.length} of {photoTotal}
