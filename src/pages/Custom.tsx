@@ -5,6 +5,7 @@ import { whatsappHref } from '../lib/contact'
 import { LetterPairs } from '../components/custom/LetterPairs'
 import { ZoomImage } from '../components/custom/ZoomImage'
 import { Stepper, type Step } from '../components/custom/Stepper'
+import { WhatsAppButton } from '../components/custom/WhatsAppButton'
 import { HeroMark } from '../components/custom/HeroMark'
 import { scrollToId } from '../components/SmoothScroll'
 import lettersRing from '../assets/custom/liza-letters.jpg'
@@ -313,6 +314,7 @@ export function Custom() {
               <ModelViewer
                 url={pendantModel}
                 pose={PENDANT_POSE}
+                startMetal="gold"
                 label={he ? 'מודל תלת־ממד של התליון. מסובבים בגרירה או במקשי החצים.' : '3D model of the pendant. Drag or use the arrow keys to turn it.'}
               />
             </Suspense>
@@ -324,14 +326,11 @@ export function Custom() {
 
       <div className={styles.closing}>
         <p className={styles.closingTitle}>{he ? 'ומה יספר שלכם?' : 'What will yours say?'}</p>
-        <a
-          className={styles.button}
-          href={whatsappHref(locale, he ? 'היי! אשמח לתכשיט בהתאמה אישית: ' : "Hi! I'd like a custom piece: ")}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {he ? 'להתחיל בוואטסאפ' : 'Start on WhatsApp'}
-        </a>
+        <div className={styles.cta}>
+          <WhatsAppButton href={whatsappHref(locale, he ? 'היי! אשמח לתכשיט בהתאמה אישית: ' : "Hi! I'd like a custom piece: ")}>
+            {he ? 'להתחיל בוואטסאפ' : 'Start on WhatsApp'}
+          </WhatsAppButton>
+        </div>
         <Link to="/" className={styles.home}>
           {he ? '→ חזרה לעמוד הראשי' : '← Back to the main page'}
         </Link>

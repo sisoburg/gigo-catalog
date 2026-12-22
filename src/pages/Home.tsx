@@ -2,7 +2,9 @@ import { useMemo } from 'react'
 import { Hero } from '../components/Hero'
 import { PieceRows } from '../components/PieceRows'
 import { WornLayers } from '../components/worn/WornLayers'
-import { WornCustom } from '../components/worn/WornCustom'
+import { CustomGallery } from '../components/CustomGallery'
+// The 3D jewel dial is switched off for now (kept in components/worn/WornCustom + JewelDial3D):
+// import { WornCustom } from '../components/worn/WornCustom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useCatalog } from '../data/CatalogContext'
 import { useFilmstripItems } from '../data/useFilmstripItems'
@@ -67,7 +69,8 @@ export function Home() {
         </div>
         <PieceRows pieces={pieces} />
       </section>
-      <WornCustom />
+      {/* <WornCustom /> */}
+      <CustomGallery />
       {layerMedia.length > 0 && <WornLayers items={layerMedia} />}
     </main>
   )

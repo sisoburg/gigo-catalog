@@ -26,6 +26,78 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_gallery: {
+        Row: {
+          caption_en: string
+          caption_he: string
+          created_at: string
+          id: string
+          is_visible: boolean
+          path_large: string
+          path_thumb: string
+          sort_order: number
+        }
+        Insert: {
+          caption_en?: string
+          caption_he?: string
+          created_at?: string
+          id?: string
+          is_visible?: boolean
+          path_large: string
+          path_thumb: string
+          sort_order?: number
+        }
+        Update: {
+          caption_en?: string
+          caption_he?: string
+          created_at?: string
+          id?: string
+          is_visible?: boolean
+          path_large?: string
+          path_thumb?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      worn_items: {
+        Row: {
+          created_at: string
+          id: string
+          is_visible: boolean
+          kind: string
+          path_large: string | null
+          path_medium: string | null
+          path_poster: string | null
+          path_thumbnail: string | null
+          path_video: string | null
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_visible?: boolean
+          kind: string
+          path_large?: string | null
+          path_medium?: string | null
+          path_poster?: string | null
+          path_thumbnail?: string | null
+          path_video?: string | null
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_visible?: boolean
+          kind?: string
+          path_large?: string | null
+          path_medium?: string | null
+          path_poster?: string | null
+          path_thumbnail?: string | null
+          path_video?: string | null
+          sort_order?: number
+        }
+        Relationships: []
+      }
       filmstrip_items: {
         Row: {
           created_at: string

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { WhatsAppButton } from './WhatsAppButton'
 import { whatsappHref } from '../../lib/contact'
 import styles from './Stepper.module.css'
 
@@ -46,9 +47,7 @@ export function Stepper({ steps, message, label }: { steps: Step[]; message: { e
             {he ? 'השלב הבא' : 'Next step'}
           </button>
         ) : (
-          <a className={`${styles.next} ${styles.whatsapp}`} href={whatsappHref(locale, message[locale])} target="_blank" rel="noopener noreferrer">
-            {he ? 'להתחיל בוואטסאפ' : 'Start on WhatsApp'}
-          </a>
+          <WhatsAppButton href={whatsappHref(locale, message[locale])}>{he ? 'להתחיל בוואטסאפ' : 'Start on WhatsApp'}</WhatsAppButton>
         )}
       </div>
     </div>

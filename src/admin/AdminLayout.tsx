@@ -17,6 +17,9 @@ export function AdminLayout() {
           <NavLink to="/admin/worn" className={({ isActive }) => (isActive ? 'active' : undefined)}>
             Worn
           </NavLink>
+          <NavLink to="/admin/custom" className={({ isActive }) => (isActive ? 'active' : undefined)}>
+            Custom
+          </NavLink>
           <NavLink to="/admin/analytics" className={({ isActive }) => (isActive ? 'active' : undefined)}>
             Analytics
           </NavLink>

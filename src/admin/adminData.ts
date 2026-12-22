@@ -4,16 +4,7 @@ import type { Tables, TablesInsert } from '../lib/database.types'
 
 export type PieceRow = Tables<'pieces'>
 export type MediaRow = Tables<'media'>
-export type FilmstripItemRow = Tables<'filmstrip_items'>
 export type HeroCandidateRow = Tables<'hero_candidates'>
-
-export interface FilmstripItemWithMedia extends FilmstripItemRow {
-  media: Pick<MediaRow, 'id' | 'kind' | 'path_thumbnail' | 'path_poster'> & { piece_name: string }
-}
-
-export interface BrowsableMedia extends Pick<MediaRow, 'id' | 'kind' | 'path_thumbnail' | 'path_poster' | 'piece_id'> {
-  piece_name: string
-}
 
 export async function fetchAllPieces(): Promise<PieceRow[]> {
   const { data, error } = await supabase.from('pieces').select('*').order('sort_order')
@@ -156,66 +147,35 @@ export async function insertMediaRow(row: TablesInsert<'media'>): Promise<MediaR
   return data
 }
 
-// --- WORN filmstrip curation ---
+// --- WORN images (independent of pieces) ---
 
-export async function fetchFilmstripItems(): Promise<FilmstripItemWithMedia[]> {
-  const { data, error } = await supabase
-    .from('filmstrip_items')
-    .select('*, media(id, kind, path_thumbnail, path_poster, pieces(name_en))')
-    .order('sort_order')
+export type WornItemRow = Tables<'worn_items'>
+
+export async function fetchWornItems(): Promise<WornItemRow[]> {
+  const { data, error } = await supabase.from('worn_items').select('*').order('sort_order')
   if (error) throw error
-  return (data as unknown as Array<FilmstripItemRow & { media: MediaRow & { pieces: { name_en: string } } }>).map((row) => ({
-    ...row,
-    media: {
-      id: row.media.id,
-      kind: row.media.kind,
-      path_thumbnail: row.media.path_thumbnail,
-      path_poster: row.media.path_poster,
-      piece_name: row.media.pieces?.name_en ?? '',
-    },
-  }))
+  return data
 }
 
-/** Every photo/video across every piece (including drafts), for the "add to
- *  WORN" browser — curating ahead of publishing a piece is fine, since the
- *  public read policy still hides it until that piece goes live. */
-export async function fetchAllMediaForBrowsing(): Promise<BrowsableMedia[]> {
-  const { data, error } = await supabase
-    .from('media')
-    .select('id, kind, path_thumbnail, path_poster, piece_id, pieces(name_en, sort_order)')
-    .order('sort_order')
-  if (error) throw error
-  return (data as unknown as Array<MediaRow & { pieces: { name_en: string; sort_order: number } }>)
-    .sort((a, b) => (a.pieces?.sort_order ?? 0) - (b.pieces?.sort_order ?? 0))
-    .map((row) => ({
-      id: row.id,
-      kind: row.kind,
-      path_thumbnail: row.path_thumbnail,
-      path_poster: row.path_poster,
-      piece_id: row.piece_id,
-      piece_name: row.pieces?.name_en ?? '',
-    }))
-}
-
-export async function addFilmstripItem(mediaId: string, size: string, layer: string, isVisible = true): Promise<void> {
-  const { data: existing } = await supabase.from('filmstrip_items').select('sort_order').order('sort_order', { ascending: false }).limit(1)
+export async function addWornItem(row: Omit<TablesInsert<'worn_items'>, 'sort_order'>): Promise<void> {
+  const { data: existing } = await supabase.from('worn_items').select('sort_order').order('sort_order', { ascending: false }).limit(1)
   const nextOrder = (existing?.[0]?.sort_order ?? -1) + 1
-  const { error } = await supabase.from('filmstrip_items').insert({ media_id: mediaId, size, layer, sort_order: nextOrder, is_visible: isVisible })
+  const { error } = await supabase.from('worn_items').insert({ ...row, sort_order: nextOrder })
   if (error) throw error
 }
 
-export async function removeFilmstripItem(id: string): Promise<void> {
-  const { error } = await supabase.from('filmstrip_items').delete().eq('id', id)
+export async function removeWornItem(id: string): Promise<void> {
+  const { error } = await supabase.from('worn_items').delete().eq('id', id)
   if (error) throw error
 }
 
-export async function updateFilmstripItem(id: string, patch: { size?: string; layer?: string; is_visible?: boolean }): Promise<void> {
-  const { error } = await supabase.from('filmstrip_items').update(patch).eq('id', id)
+export async function updateWornItem(id: string, patch: { is_visible?: boolean }): Promise<void> {
+  const { error } = await supabase.from('worn_items').update(patch).eq('id', id)
   if (error) throw error
 }
 
-export async function reorderFilmstripItems(orderedIds: string[]): Promise<void> {
-  await Promise.all(orderedIds.map((id, index) => supabase.from('filmstrip_items').update({ sort_order: index }).eq('id', id)))
+export async function reorderWornItems(orderedIds: string[]): Promise<void> {
+  await Promise.all(orderedIds.map((id, index) => supabase.from('worn_items').update({ sort_order: index }).eq('id', id)))
 }
 
 // --- Homepage hero candidates ---
@@ -238,3 +198,43 @@ export async function deleteHeroCandidate(id: string): Promise<void> {
 }
 
 export { publicUrl }
+
+// --- Custom-work gallery (photos of customers with their custom pieces) ---
+
+export type CustomGalleryRow = Tables<'custom_gallery'>
+
+export async function fetchCustomGallery(): Promise<CustomGalleryRow[]> {
+  const { data, error } = await supabase.from('custom_gallery').select('*').order('sort_order')
+  if (error) throw error
+  return data
+}
+
+export async function addCustomGalleryItem(pathThumb: string, pathLarge: string): Promise<CustomGalleryRow> {
+  const { data: existing } = await supabase.from('custom_gallery').select('sort_order').order('sort_order', { ascending: false }).limit(1)
+  const nextOrder = (existing?.[0]?.sort_order ?? -1) + 1
+  const { data, error } = await supabase
+    .from('custom_gallery')
+    .insert({ path_thumb: pathThumb, path_large: pathLarge, sort_order: nextOrder })
+    .select('*')
+    .single()
+  if (error) throw error
+  return data
+}
+
+export async function updateCustomGalleryItem(
+  id: string,
+  patch: Partial<Pick<CustomGalleryRow, 'caption_en' | 'caption_he' | 'is_visible'>>,
+): Promise<void> {
+  const { error } = await supabase.from('custom_gallery').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteCustomGalleryItem(row: CustomGalleryRow): Promise<void> {
+  const { error } = await supabase.from('custom_gallery').delete().eq('id', row.id)
+  if (error) throw error
+  await supabase.storage.from('media').remove([row.path_thumb, row.path_large]) // best effort
+}
+
+export async function reorderCustomGallery(orderedIds: string[]): Promise<void> {
+  await Promise.all(orderedIds.map((id, index) => supabase.from('custom_gallery').update({ sort_order: index }).eq('id', id)))
+}

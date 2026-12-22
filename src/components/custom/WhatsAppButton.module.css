@@ -1,0 +1,42 @@
+/* Fixed light colours on purpose: the pill is white on every background,
+   including the dark section. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 1.6rem;
+  border: 1px solid #d9d4c8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #16140f;
+  font-weight: 600;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* The badge always sits at the end of the line, in either language. */
+:global([dir='rtl']) .button {
+  padding: 0.25rem 1.6rem 0.25rem 0.25rem;
+}
+
+.button:hover {
+  border-color: var(--color-whatsapp);
+  box-shadow: 0 2px 12px rgba(37, 211, 102, 0.35);
+}
+
+.button:focus-visible {
+  outline: 2px solid #16140f;
+  outline-offset: 3px;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-whatsapp);
+}
