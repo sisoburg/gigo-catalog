@@ -7,7 +7,7 @@ import { canvasToWebp } from './imagePipeline'
 export const VIDEO_MAX_DURATION_SECONDS = 12
 // Hard limit. Every view re-downloads the file, so size drives Supabase egress
 // (the free plan includes 5GB a month).
-export const VIDEO_MAX_SIZE_MB = 2
+export const VIDEO_MAX_SIZE_MB = 5
 
 export interface VideoMeta {
   duration: number
