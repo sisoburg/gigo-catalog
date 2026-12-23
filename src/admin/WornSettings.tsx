@@ -10,7 +10,7 @@ import {
   type WornItemRow,
 } from './adminData'
 import { loadImage, processPhoto, blobContentType, blobExt, type ProcessedPhoto } from './imagePipeline'
-import { loadVideoMeta, captureVideoPoster } from './videoPipeline'
+import { loadVideoMeta, captureVideoPoster, assertVideoSize } from './videoPipeline'
 import { CropModal } from './CropModal'
 import type { Area } from 'react-easy-crop'
 import { WORN_MAX_SHOWN } from '../data/wornLimit'
@@ -151,7 +151,8 @@ export function WornSettings() {
 
   async function uploadVideo(file: File) {
     {
-      const { video } = await loadVideoMeta(file)
+      const { meta, video } = await loadVideoMeta(file)
+      assertVideoSize(meta)
       const poster = await captureVideoPoster(video)
       const id = crypto.randomUUID()
       const base = `worn/${id}`

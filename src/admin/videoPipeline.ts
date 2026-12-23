@@ -5,9 +5,9 @@
 import { canvasToWebp } from './imagePipeline'
 
 export const VIDEO_MAX_DURATION_SECONDS = 12
-export const VIDEO_MAX_SIZE_MB = 20
-// The hero loads for every visitor, so its size drives Supabase egress.
-export const HERO_VIDEO_MAX_SIZE_MB = 8
+// Hard limit. Every view re-downloads the file, so size drives Supabase egress
+// (the free plan includes 5GB a month).
+export const VIDEO_MAX_SIZE_MB = 2
 
 export interface VideoMeta {
   duration: number
@@ -64,13 +64,18 @@ export function captureVideoPoster(video: HTMLVideoElement, atSeconds = 0.3): Pr
   })
 }
 
+/** Throws if the clip is too heavy to serve to every visitor. */
+export function assertVideoSize(meta: VideoMeta): void {
+  if (meta.sizeMB <= VIDEO_MAX_SIZE_MB) return
+  throw new Error(
+    `This video is ${meta.sizeMB.toFixed(1)}MB and the limit is ${VIDEO_MAX_SIZE_MB}MB. Export it smaller (720p, H.264, no audio, 5–8 seconds) and try again.`,
+  )
+}
+
 export function describeVideoWarning(meta: VideoMeta): string | null {
   const issues: string[] = []
   if (meta.duration > VIDEO_MAX_DURATION_SECONDS) {
     issues.push(`${meta.duration.toFixed(1)}s long — aim for 5–10s (max ${VIDEO_MAX_DURATION_SECONDS}s recommended)`)
-  }
-  if (meta.sizeMB > VIDEO_MAX_SIZE_MB) {
-    issues.push(`${meta.sizeMB.toFixed(1)}MB — aim under ${VIDEO_MAX_SIZE_MB}MB so it loads fast on mobile data (hard limit is 50MB)`)
   }
   return issues.length ? issues.join('; ') : null
 }

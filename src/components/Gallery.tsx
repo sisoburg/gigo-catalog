@@ -206,6 +206,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
           {trackItems.map((entry, domIndex) => {
             const { item, realIndex } = entry
             const isRealFirst = domIndex === 1
+            const isClone = domIndex === 0 || domIndex === trackItems.length - 1
             return (
               <div key={`${realIndex}-${domIndex}`} className={styles.slide} data-gallery-item={realIndex}>
                 {item.kind === 'photo' ? (
@@ -218,7 +219,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
                     onClick={() => setZoomedIndex(realIndex)}
                   />
                 ) : (
-                  <GalleryVideo item={item} active={realIndex === activeIndex} alt={item.alt[locale]} />
+                  <GalleryVideo item={item} active={!isClone && realIndex === activeIndex} alt={item.alt[locale]} />
                 )}
               </div>
             )
@@ -292,20 +293,24 @@ function GalleryVideo({
   alt: string
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  // No src until the slide is first shown (the poster covers it until then),
+  // so opening a piece doesn't download videos the visitor never swipes to.
+  const [wanted, setWanted] = useState(active)
+  if (active && !wanted) setWanted(true)
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || !wanted) return
     if (active) video.play().catch(() => {})
     else video.pause()
-  }, [active])
+  }, [active, wanted])
 
   return (
     <video
       ref={videoRef}
       className={styles.media}
       poster={item.poster}
-      src={item.src}
+      src={wanted ? item.src : undefined}
       muted
       loop
       playsInline

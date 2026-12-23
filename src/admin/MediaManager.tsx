@@ -12,7 +12,7 @@ import {
   type MediaRow,
 } from './adminData'
 import { loadImage, processPhoto, blobContentType, blobExt, rotateStoredPhoto, type ProcessedPhoto } from './imagePipeline'
-import { loadVideoMeta, captureVideoPoster, describeVideoWarning } from './videoPipeline'
+import { loadVideoMeta, captureVideoPoster, describeVideoWarning, assertVideoSize } from './videoPipeline'
 import { CropModal } from './CropModal'
 
 interface MediaManagerProps {
@@ -121,6 +121,7 @@ export function MediaManager({ pieceId }: MediaManagerProps) {
     setVideoWarning(null)
     try {
       const { meta, video } = await loadVideoMeta(file)
+      assertVideoSize(meta)
       const warning = describeVideoWarning(meta)
       if (warning) setVideoWarning(`This clip is ${warning}. Uploaded anyway, but consider trimming it.`)
 
