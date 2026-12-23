@@ -10,6 +10,7 @@ import { formatPrice } from '../lib/formatPrice'
 import { Gallery } from '../components/Gallery'
 import { PieceRow } from '../components/PieceRow'
 import { PieceContactBar } from '../components/PieceContactBar'
+import { RingSizer } from '../components/ringsizer/RingSizer'
 import type { Piece } from '../data/types'
 import styles from './PieceDetail.module.css'
 
@@ -144,6 +145,7 @@ export function PieceDetail() {
             {locale === 'he' ? 'המחיר לכסף בלבד. זהב בהזמנה, והמחיר נקבע לפי ההזמנה.' : 'Price is for silver only. Gold is made to order and priced per order.'}
           </p>
         )}
+        {piece.category === 'rings' && <RingSizer piece={piece} />}
         {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
       </div>
       <PieceRow title={locale === 'he' ? 'תכשיטים דומים' : 'Similar jewels'} pieces={relatedPieces} />

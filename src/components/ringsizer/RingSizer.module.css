@@ -1,0 +1,338 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 3rem;
+  margin-top: var(--space-3);
+  padding-inline: 1.25rem;
+  background: transparent;
+  border: 1.5px solid var(--color-fg);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-fg);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.trigger:hover,
+.trigger:active {
+  background: var(--color-fg);
+  color: var(--color-bg);
+}
+
+.trigger:focus-visible,
+.close:focus-visible,
+.tab:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 2px;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--color-fg) 55%, transparent);
+}
+
+/* The dialog itself never scrolls: it grows, and the backdrop scrolls. */
+.dialog {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding: var(--space-4) var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  text-align: center;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .backdrop {
+    align-items: center;
+    padding: var(--space-4);
+  }
+  .dialog {
+    max-width: 60rem;
+    min-height: 0;
+    padding: var(--space-5);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    align-items: start;
+    text-align: start;
+  }
+  .left {
+    align-items: stretch;
+  }
+  .left .hint,
+  .left .tip {
+    max-width: none;
+  }
+  .right {
+    padding-inline-start: var(--space-5);
+    border-inline-start: 1px solid var(--color-line);
+  }
+}
+
+.close {
+  position: absolute;
+  top: var(--space-1);
+  inset-inline-end: var(--space-1);
+  width: 2.75rem;
+  height: 2.75rem;
+  background: none;
+  border: 0;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--color-fg);
+  cursor: pointer;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.5rem;
+  margin-bottom: var(--space-3);
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tab {
+  min-height: 2.75rem;
+  padding: 0 var(--space-1);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--color-grey);
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--color-fg);
+  border-bottom-color: var(--color-fg);
+}
+
+.step {
+  margin-top: var(--space-2);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+.hint {
+  max-width: 34ch;
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-fg-muted);
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 10.5rem;
+}
+
+.circle {
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-fg);
+  border-radius: 50%;
+  background: var(--color-bg-raised);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Edge-to-edge diameter marker with its measurement on top. */
+.diameterLine {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 1px dashed var(--color-brand);
+}
+
+.diameterLabel {
+  position: relative;
+  padding: 0.05em 0.4em;
+  background: var(--color-bg-raised);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-brand-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--color-brand);
+}
+
+.units {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.input {
+  width: 6rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-fg);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--color-fg);
+}
+
+.warn {
+  margin-top: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-brand-ink);
+}
+
+.result {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.sizes {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.size {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sizeValue {
+  font-family: var(--font-heading);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sizeLabel {
+  font-size: 0.75rem;
+  color: var(--color-grey);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-3);
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+}
+
+.cta:hover {
+  background: var(--color-brand-ink);
+}
+
+.note {
+  margin-top: var(--space-3);
+  font-size: 0.8rem;
+  color: var(--color-fg-muted);
+}
+
+.tip {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-raised);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-fg);
+}
+
+.calibrate {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-2) 0;
+}
+
+/* A bank card drawn at true size (ISO 7810 ID-1, 85.6 x 53.98 mm). */
+.card {
+  position: relative;
+  max-width: 100%;
+  aspect-ratio: 85.6 / 53.98;
+  border: 1.5px solid var(--color-fg);
+  border-radius: 4.5% / 7%;
+  background: var(--color-bg-raised);
+}
+
+.cardChip {
+  position: absolute;
+  inset-inline-start: 9%;
+  top: 30%;
+  width: 14%;
+  height: 20%;
+  border: 1.5px solid var(--color-fg);
+  border-radius: 12%;
+}
+
+.cardStripe {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 14%;
+  height: 0;
+  border-top: 1.5px solid var(--color-fg);
+}
