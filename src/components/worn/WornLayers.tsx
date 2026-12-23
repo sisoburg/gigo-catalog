@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { PieceMedia } from '../../data/types'
@@ -63,12 +63,29 @@ function Media({ media }: { media: PieceMedia }) {
 
 function LoopVideo({ media }: { media: Extract<PieceMedia, { kind: 'video' }> }) {
   const ref = useRef<HTMLVideoElement>(null)
-  useLayoutEffect(() => {
+  // No src until the tile is nearly on screen. preload="metadata" isn't enough:
+  // iOS Safari downloads the whole file anyway, for every visitor.
+  const [near, setNear] = useState(false)
+  useEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? el.play().catch(() => {}) : el.pause()), { threshold: 0.4 })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setNear(true)
+        observer.disconnect()
+      },
+      { rootMargin: '200px 0px' },
+    )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  return <video ref={ref} src={media.src} poster={media.poster} muted loop playsInline preload="metadata" />
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !near) return
+    const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? el.play().catch(() => {}) : el.pause()), { threshold: 0.4 })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [near])
+  return <video ref={ref} src={near ? media.src : undefined} poster={media.poster} muted loop playsInline preload="metadata" />
 }
