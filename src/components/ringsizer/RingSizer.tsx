@@ -106,8 +106,8 @@ function SizerDialog({ piece, onClose }: { piece: Piece; onClose: () => void }) 
   const url = `${window.location.origin}/piece/${piece.slug}/`
   const message = result
     ? he
-      ? `היי! מתעניינ/ת ב${name}\nהמידה שלי: ${result.eu} (EU) / ${result.us} (US)\n${url}`
-      : `Hi! I'm interested in ${name}\nMy ring size: ${result.eu} (EU) / ${result.us} (US)\n${url}`
+      ? `היי! מתעניינ/ת ב${name}\nהמידה שלי: ${result.eu} (EU) / ${result.us} (US)\nקוטר פנימי: ${result.diameter.toFixed(1)} מ״מ\n${url}`
+      : `Hi! I'm interested in ${name}\nMy ring size: ${result.eu} (EU) / ${result.us} (US)\nInner diameter: ${result.diameter.toFixed(1)} mm\n${url}`
     : ''
 
   return (
