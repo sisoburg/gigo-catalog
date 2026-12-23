@@ -2,6 +2,7 @@ export const CATEGORIES = [
   { id: 'rings', en: 'Rings', he: 'טבעות' },
   { id: 'necklaces', en: 'Necklaces & Bracelets', he: 'שרשראות וצמידים' },
   { id: 'earrings', en: 'Earrings', he: 'עגילים' },
+  { id: 'fine', en: 'Fine Jewelry', he: 'תכשיטי זהב' },
 ] as const
 
 export type CategoryId = (typeof CATEGORIES)[number]['id']
