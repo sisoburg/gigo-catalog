@@ -4,7 +4,10 @@ import { materialsLine } from '../lib/materials'
 import type { Tables } from '../lib/database.types'
 import type { Piece, PieceMedia, PhotoMedia, HeroMedia } from './types'
 
+/** A path starting with "/" is a file in this repo's public/ folder (e.g.
+ *  "/videos/hero.mp4"), served by GitHub Pages so it costs no Supabase egress. */
 export function publicUrl(path: string): string {
+  if (path.startsWith('/')) return import.meta.env.BASE_URL.replace(/\/$/, '') + path
   return supabase.storage.from('media').getPublicUrl(path).data.publicUrl
 }
 
