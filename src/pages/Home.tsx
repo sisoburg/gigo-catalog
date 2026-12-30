@@ -9,7 +9,7 @@ import { useCatalog } from '../data/CatalogContext'
 import { useCustomGallery } from '../data/useCustomGallery'
 import { useFrameReveal } from '../hooks/useFrameReveal'
 import { CATEGORIES, categoryPath } from '../lib/categories'
-import { CATEGORY_ART, HOME_BOLD } from '../lib/artDirection'
+import { CATEGORY_ART, HOME_LEAD } from '../lib/artDirection'
 import type { PhotoMedia } from '../data/types'
 import customFallback from '../assets/custom/liza-violin.jpg'
 import drawing from '../assets/custom/aryeh-drawing.jpg'
@@ -32,7 +32,7 @@ export function Home() {
     return byId
   }, [pieces])
 
-  const bold = photos.get(HOME_BOLD) ?? pieces[0]?.cover
+  const lead = photos.get(HOME_LEAD) ?? pieces[0]?.cover
   const categories = CATEGORIES.flatMap((c) => {
     const first = pieces.find((p) => p.category === c.id)
     if (!first) return []
@@ -52,21 +52,21 @@ export function Home() {
       {!loading && !error && (
         <>
           <section className={styles.opening} aria-label={he ? 'תכשיטים' : 'Shop'}>
-            <Link to="/shop/" className={styles.lead}>
-              {hero && (
+            {lead && (
+              <Link to="/shop/" className={styles.lead}>
                 <div className={styles.frame} data-frame>
-                  {hero.kind === 'video' ? <LoopVideo src={hero.src} poster={hero.poster} /> : <img src={hero.src} alt="" fetchPriority="high" />}
+                  <img src={lead.large} alt={lead.alt[locale]} fetchPriority="high" />
                 </div>
-              )}
-              <span className={styles.label}>
-                {he ? 'לכל התכשיטים' : 'Shop all'}
-                {'\u00a0'}
-                <Arrow />
-              </span>
-            </Link>
-            {bold && (
+                <span className={styles.label}>
+                  {he ? 'לכל התכשיטים' : 'Shop all'}
+                  {'\u00a0'}
+                  <Arrow />
+                </span>
+              </Link>
+            )}
+            {hero && (
               <div className={`${styles.frame} ${styles.side}`} data-frame>
-                <img src={bold.large} alt={bold.alt[locale]} />
+                {hero.kind === 'video' ? <LoopVideo src={hero.src} poster={hero.poster} /> : <img src={hero.src} alt="" />}
               </div>
             )}
           </section>
