@@ -13,6 +13,10 @@ export function About() {
   const { locale } = useLanguage()
   const he = locale === 'he'
   const { items } = useFilmstripItems()
+  // The first workshop photo opens the page; the rest follow the story.
+  const shown = (items ?? []).slice(0, WORN_MAX_SHOWN)
+  const lead = shown.find((m) => m.kind === 'photo')
+  const scenes = shown.filter((m) => m !== lead)
   const ref = useFrameReveal<HTMLElement>([items?.length])
 
   useEffect(() => {
@@ -28,12 +32,11 @@ export function About() {
       <h1 className={styles.title}>{he ? 'GIGO התחיל מתכשיטי הסבתות שלנו' : <>GIGO began with our grandmothers&rsquo; jewelry</>}</h1>
 
       <div className={styles.story}>
-        <figure className={styles.ayala}>
-          <div className={styles.frame} data-frame>
-            <img src={ayalaPhoto} alt={he ? 'איילה' : 'Ayala'} width={800} height={1000} />
+        {lead && (
+          <div className={`${styles.frame} ${styles.lead}`} data-frame>
+            <img src={lead.large} alt="" />
           </div>
-          <figcaption>{he ? 'איילה' : 'Ayala'}</figcaption>
-        </figure>
+        )}
         <div className={styles.text}>
           {he ? (
             <>
@@ -51,21 +54,28 @@ export function About() {
             </>
           )}
         </div>
-        <figure className={styles.noam}>
-          <div className={styles.frame} data-frame>
-            <img src={noamPhoto} alt={he ? 'נועם' : 'Noam'} width={800} height={1000} />
-          </div>
-          <figcaption>{he ? 'נועם' : 'Noam'}</figcaption>
-        </figure>
+        <div className={styles.people}>
+          {[
+            { src: ayalaPhoto, name: he ? 'איילה' : 'Ayala' },
+            { src: noamPhoto, name: he ? 'נועם' : 'Noam' },
+          ].map((p) => (
+            <figure key={p.name}>
+              <div className={styles.frame} data-frame>
+                <img src={p.src} alt={p.name} width={800} height={1000} loading="lazy" />
+              </div>
+              <figcaption>{p.name}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
-      {items && items.length > 0 && (
+      {scenes.length > 0 && (
         <section aria-labelledby="scenes">
           <h2 id="scenes" className={styles.subtitle}>
             {he ? 'מאחורי הקלעים' : 'Behind the scenes'}
           </h2>
           <div className={styles.scenes}>
-            {items.slice(0, WORN_MAX_SHOWN).map((m, i) => (
+            {scenes.map((m, i) => (
               <div key={i} className={styles.frame} data-frame>
                 {m.kind === 'photo' ? <img src={m.medium} alt={m.alt[locale]} loading="lazy" /> : <LoopVideo src={m.src} poster={m.poster} />}
               </div>

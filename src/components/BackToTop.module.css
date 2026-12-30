@@ -10,8 +10,8 @@
   height: 2.75rem;
   padding: 0;
   color: var(--ink);
-  background: var(--beige);
-  border: var(--image-stroke);
+  background: var(--blush);
+  clip-path: var(--cut-tab);
   opacity: 0;
   translate: 0 8px;
   pointer-events: none;

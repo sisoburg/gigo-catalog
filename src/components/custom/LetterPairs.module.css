@@ -6,7 +6,7 @@
   gap: var(--space-3);
   padding: var(--space-4) var(--space-3);
   background: var(--color-bg-raised);
-  border: var(--image-stroke);
+  clip-path: var(--cut-b);
 }
 
 .stage {
@@ -43,8 +43,8 @@
   width: 2.9rem;
   height: 2.9rem;
   padding: 0;
-  border: 1px solid var(--color-line);
-  border-radius: 50%;
+  border: 0;
+  clip-path: var(--cut-tab);
   background: none;
   color: inherit;
   cursor: pointer;
@@ -56,8 +56,8 @@
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--color-fg);
-  background: var(--color-bg);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 
 @media (prefers-reduced-motion: reduce) {

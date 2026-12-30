@@ -1,64 +1,13 @@
 .main {
   outline: none;
+  overflow-x: clip;
 }
 
-.wordmark {
-  padding: calc(3.5rem + env(safe-area-inset-top)) var(--edge) 0;
-}
-
-.wordmark svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.state {
-  padding: var(--space-6) var(--edge);
-}
-
-.frame {
-  overflow: hidden;
-  border: var(--image-stroke);
-  background: var(--color-bg-raised);
-}
-
-.frame img,
-.frame video {
+.main img,
+.main video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.label {
-  display: block;
-  margin-top: 1.1rem;
-  font-family: var(--font-heading);
-  font-size: var(--text-nav);
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: var(--tight);
-  text-transform: uppercase;
-}
-
-.label svg {
-  margin-inline-start: 0.1em;
-  vertical-align: 0.12em;
-}
-
-.big svg {
-  width: 0.8em;
-}
-
-.big {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-  font-family: var(--font-heading);
-  font-size: clamp(3.25rem, 9.5vw, 9.5rem);
-  font-weight: 300;
-  line-height: 0.95;
-  letter-spacing: var(--tight);
-  text-transform: uppercase;
 }
 
 .main a:focus-visible {
@@ -66,182 +15,272 @@
   outline-offset: 6px;
 }
 
-/* --- Opening --- */
+/* --- Opening: three sheets of paper side by side, the g across them --- */
 .opening {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 3.5rem var(--gutter);
-  align-items: end;
-  padding: 1rem var(--edge) 0;
+  position: relative;
+  height: calc(100svh - 3.5rem);
+  min-height: 34rem;
+  margin-top: 3.5rem;
+  overflow: hidden;
+  background: var(--blush);
 }
 
-.lead {
-  grid-column: 1 / -1;
+.papers,
+.paperSage,
+.paperBlue {
+  position: absolute;
+  inset: 0;
 }
 
-.lead .frame {
+:global([dir='rtl']) .papers {
+  transform: scaleX(-1);
+}
+
+.papers {
+  filter: drop-shadow(-1px 0 5px rgb(12 20 50 / 0.28));
+}
+
+.paperSage {
+  background: var(--sage);
+  clip-path: polygon(23% 0, 100% 0, 100% 100%, 34% 100%);
+}
+
+.paperBlue {
+  background: var(--blue);
+  clip-path: polygon(64% 0, 100% 0, 100% 100%, 70% 100%);
+}
+
+/* The mark is the visible title; this one is for screen readers and search. */
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.mark {
+  position: absolute;
+  top: 5%;
+  inset-inline-start: 5%;
+  height: 52%;
+  color: var(--blue);
+}
+
+.hero,
+.bold {
+  position: absolute;
+  overflow: hidden;
+}
+
+.hero {
+  inset-inline-end: 7%;
+  bottom: 6%;
+  width: 56%;
+  height: 54%;
+  clip-path: var(--cut-a);
+}
+
+.bold {
+  inset-inline-start: 6%;
+  bottom: 12%;
+  width: 34%;
   aspect-ratio: 4 / 5;
+  clip-path: var(--cut-b);
 }
 
-.side {
-  grid-column: 4 / -1;
-  aspect-ratio: 3 / 4;
-}
-
-/* --- Categories: every frame its own size, on its own spot --- */
+/* --- Categories: the name first, then its photo --- */
 .categories {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 4rem var(--gutter);
-  align-items: end;
-  padding: var(--space-7) var(--edge);
+  gap: 3.5rem var(--gutter);
+  padding: var(--space-6) var(--edge) calc(var(--space-6) + var(--slant));
 }
 
-.categoryFrame {
-  aspect-ratio: 1;
+.name {
+  margin-bottom: 0.35em;
+  font-family: var(--font-heading);
+  font-size: clamp(2.1rem, 4vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: var(--tight);
+  color: var(--blue);
+}
+
+.lastWord {
+  white-space: nowrap;
+}
+
+.lastWord span,
+.big span {
+  font-size: 0.6em;
 }
 
 .rings {
   grid-column: 1 / 12;
 }
 .necklaces {
-  grid-column: 5 / 13;
+  grid-column: 3 / 13;
 }
 .earrings {
   grid-column: 1 / 13;
 }
 .fine {
-  grid-column: 1 / 8;
+  grid-column: 1 / 9;
+}
+
+.necklaces .photo,
+.fine .photo {
+  clip-path: var(--cut-b);
+}
+
+.earrings .photo {
+  aspect-ratio: 1;
 }
 
 /* --- Custom --- */
 .custom {
-  padding: var(--space-6) var(--edge);
+  padding: calc(var(--space-6) + var(--slant)) var(--edge) calc(var(--space-6) + var(--slant));
 }
 
 .customLink {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 2rem var(--gutter);
-  align-items: end;
+  gap: 1.5rem var(--gutter);
 }
 
-.customLink .big {
+.big {
   grid-column: 1 / -1;
+  font-family: var(--font-heading);
+  font-size: clamp(3.4rem, 10vw, 9.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tight);
 }
 
-.customSmall {
-  grid-column: 1 / 6;
-  aspect-ratio: 4 / 3;
+:global([lang='he']) .big {
+  font-size: clamp(2.7rem, 7.5vw, 7rem);
 }
 
 .customLarge {
-  grid-column: 6 / -1;
-  aspect-ratio: 4 / 5;
+  grid-column: 1 / 11;
+  aspect-ratio: 1;
+  overflow: hidden;
+  clip-path: var(--cut-a);
 }
 
-/* --- About --- */
+/* The drawing lies on top of the necklace it turned into. */
+.customSmall {
+  grid-column: 6 / 13;
+  aspect-ratio: 4 / 3;
+  margin-top: -28%;
+  overflow: hidden;
+  clip-path: var(--cut-b);
+}
+
+/* --- About: two equal portraits --- */
 .about {
-  padding: var(--space-6) var(--edge);
+  padding: calc(var(--space-6) + var(--slant)) var(--edge) calc(var(--space-6) + var(--slant));
 }
 
 .aboutLink {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 2rem var(--gutter);
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem var(--gutter);
   align-items: end;
 }
 
-.aboutLarge {
-  grid-column: 1 / 9;
+.person {
   aspect-ratio: 4 / 5;
+  overflow: hidden;
+  clip-path: var(--cut-a);
 }
 
-.aboutSmall {
-  grid-column: 9 / -1;
-  aspect-ratio: 4 / 5;
+.person + .person {
+  clip-path: var(--cut-b);
 }
 
-.aboutLink .big {
-  grid-column: 1 / -1;
-}
-
-:global([lang='he']) .big {
-  font-size: clamp(2.6rem, 7vw, 7rem);
-  line-height: 1.05;
-}
-
-@media (min-width: 760px) {
-  .wordmark {
-    padding-top: 5.75rem;
-  }
-
+@media (min-width: 860px) {
   .opening {
-    padding-top: 2.5rem;
+    height: calc(100svh - 5rem);
+    min-height: 40rem;
+    margin-top: 5rem;
   }
 
-  .lead {
-    grid-column: 1 / 9;
+  .mark {
+    top: 13%;
+    inset-inline-start: 5%;
+    height: 76%;
   }
 
-  .side {
-    grid-column: 9 / 13;
-    /* Stand on the same floor as the portrait, not as its label. */
-    margin-bottom: calc(var(--text-nav) * 1.1 + 1.1rem);
+  .hero {
+    inset-inline: 47% auto;
+    bottom: 8%;
+    width: auto;
+    height: 64%;
+    aspect-ratio: 4 / 5;
+  }
+
+  .bold {
+    inset-inline: auto 3.5%;
+    top: 16%;
+    bottom: auto;
+    width: 17%;
   }
 
   .rings {
-    grid-column: 1 / 6;
+    grid-column: 1 / 7;
   }
-
   .necklaces {
-    grid-column: 6 / 9;
+    grid-column: 8 / 13;
+    margin-top: 11vw;
   }
-
-  /* One line, into the empty column beside it: a second line would lift this
-     frame off the floor the others stand on. */
-  .necklaces .label {
-    white-space: nowrap;
-  }
-
-  .fine {
-    grid-column: 10 / 13;
-    order: 1;
-  }
-
   .earrings {
-    grid-column: 5 / 11;
-    order: 2;
+    grid-column: 2 / 6;
+    margin-top: 3vw;
+  }
+  .fine {
+    grid-column: 7 / 12;
+    margin-top: 12vw;
   }
 
-  .customLink .big {
-    grid-column: 1 / 9;
-    grid-row: 1;
-    align-self: start;
-  }
-
-  .customSmall {
-    grid-column: 1 / 5;
-    grid-row: 2;
+  .earrings .photo {
+    aspect-ratio: 4 / 5;
   }
 
   .customLarge {
-    grid-column: 8 / 13;
-    grid-row: 1 / 3;
-  }
-
-  .aboutLarge {
     grid-column: 1 / 6;
     grid-row: 1 / 3;
+    aspect-ratio: 4 / 5;
   }
 
-  .aboutSmall {
-    grid-column: 7 / 10;
+  .customSmall {
+    grid-column: 5 / 9;
+    grid-row: 2;
+    align-self: end;
+    margin: 0 0 3rem;
+    z-index: 1;
+  }
+
+  .customLink .big {
+    grid-column: 7 / 13;
     grid-row: 1;
   }
 
+  .aboutLink {
+    grid-template-columns: 5fr 3fr 3fr;
+  }
+
   .aboutLink .big {
-    grid-column: 7 / 13;
-    grid-row: 2;
+    grid-column: 1;
+    align-self: center;
+  }
+}
+
+@media (min-width: 1100px) {
+  .opening {
+    height: 100svh;
+    margin-top: 0;
   }
 }

@@ -1,18 +1,17 @@
-/* Three papers: royal blue, sage and a faint beige. Each page (or section)
-   sits on one of them, and everything on it picks up that paper's tokens.
-     beige  shop, piece pages, about   (default)
-     blue   home, footer
-     sage   custom
+/* Three sheets of paper: royal blue, sage and a faint blush. Each page (or
+   section) lies on one of them, and everything on it picks up its tokens.
+     sage   shop, piece pages   (default)
+     blue   home bar, custom opening, footer
+     blush  about, home categories
    Set a paper with <html data-field="…"> (whole page) or a data-field
    attribute on a section. */
 :root {
-  --blue: #1436a3;
-  --blue-deep: #0e2878;
-  --sage: #a3ada1;
-  --beige: #ead6c5;
-  --ink: #0c0c0b;
+  --blue: #1b3f9c;
+  --blue-deep: #122b70;
+  --sage: #a9b3a4;
+  --blush: #efe0da;
+  --ink: #15171c;
 
-  --image-stroke: 1px solid var(--ink);
   --color-whatsapp: #25d366;
 
   --space-1: 0.25rem;
@@ -22,58 +21,66 @@
   --space-5: 2.5rem;
   --space-6: 4rem;
   --space-7: 5rem;
-  /* Page edge, and the gap between frames. */
-  --edge: 1rem;
-  --gutter: 0.5rem;
+  /* Page edge, and the gap between photos. */
+  --edge: 1.1rem;
+  --gutter: 0.75rem;
+  /* How far a sheet's slanted edge climbs. */
+  --slant: 7vw;
 
   --ease-signature: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Jost: light geometric caps, a free relative of Neuzeit Grotesk.
-     Newsreader: the small light serif for utilities and prose. */
-  --font-heading: 'Jost', 'Heebo', sans-serif;
-  --font-body: 'Newsreader', 'Frank Ruhl Libre', serif;
-  --tight: -0.045em;
+  /* Photos are cut by hand, not by a machine: no edge is quite parallel. */
+  --cut-a: polygon(0 1.6%, 100% 0, 98.4% 100%, 1.2% 98.8%);
+  --cut-b: polygon(1.4% 0, 98.8% 1.4%, 100% 98.6%, 0 100%);
 
-  --text-nav: clamp(1.15rem, 2.1vw, 1.875rem);
-  --text-label: clamp(1.05rem, 1.55vw, 1.4rem);
-  --text-title: clamp(2.5rem, 5vw, 4.5rem);
+  /* Buttons and tabs are scraps of the same paper. */
+  --cut-tab: polygon(0 6%, 100% 0, 98% 100%, 2% 94%);
+
+  /* One round family, to go with the round g. */
+  --font-heading: 'Jost', 'Fredoka', sans-serif;
+  --font-body: 'Jost', 'Fredoka', sans-serif;
+  --tight: -0.02em;
+
+  --text-nav: clamp(1.15rem, 1.6vw, 1.5rem);
+  --text-label: clamp(1.05rem, 1.4vw, 1.3rem);
+  --text-title: clamp(2.6rem, 6vw, 5.5rem);
 }
 
 :root,
-[data-field='beige'] {
-  --color-bg: var(--beige);
-  --color-bg-raised: #f1e2d5;
+[data-field='sage'] {
+  --color-bg: var(--sage);
+  --color-bg-raised: #bbc4b6;
   --color-fg: var(--ink);
-  --color-fg-muted: #3d362f;
-  --color-grey: #665a4f;
-  --color-line: #bfa995;
+  --color-fg-muted: #262b27;
+  --color-grey: #363e37;
+  --color-line: #85917f;
   --color-brand: var(--blue);
   --color-brand-ink: var(--blue-deep);
-  --color-on-brand: var(--beige);
+  --color-on-brand: var(--blush);
 }
 
 [data-field='blue'] {
   --color-bg: var(--blue);
   --color-bg-raised: var(--blue-deep);
-  --color-fg: var(--beige);
-  --color-fg-muted: #dccbc0;
-  --color-grey: #c3b9c0;
-  --color-line: #4d68bd;
-  --color-brand: var(--beige);
-  --color-brand-ink: #f8ede3;
+  --color-fg: var(--blush);
+  --color-fg-muted: #e2d5d3;
+  --color-grey: #cbc6d2;
+  --color-line: #5d7bc4;
+  --color-brand: var(--blush);
+  --color-brand-ink: #fbf4f0;
   --color-on-brand: var(--blue);
 }
 
-[data-field='sage'] {
-  --color-bg: var(--sage);
-  --color-bg-raised: #b5beb3;
+[data-field='blush'] {
+  --color-bg: var(--blush);
+  --color-bg-raised: #f8eee9;
   --color-fg: var(--ink);
-  --color-fg-muted: #252a24;
-  --color-grey: #363d35;
-  --color-line: #7f8a7d;
+  --color-fg-muted: #3b3837;
+  --color-grey: #655e5c;
+  --color-line: #c9b5ae;
   --color-brand: var(--blue);
   --color-brand-ink: var(--blue-deep);
-  --color-on-brand: var(--beige);
+  --color-on-brand: var(--blush);
 }
 
 section[data-field],
@@ -83,18 +90,29 @@ div[data-field] {
   color: var(--color-fg);
 }
 
+/* A sheet laid over the one before it, its top edge cut at an angle. */
+.sheet {
+  position: relative;
+  margin-top: calc(var(--slant) * -1);
+  clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
+}
+
+.sheetBack {
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+}
+
 @media (min-width: 860px) {
   :root {
     --space-6: 6rem;
-    --space-7: 10rem;
-    --edge: 2rem;
-    --gutter: 1rem;
+    --space-7: 9rem;
+    --edge: 2.5rem;
+    --gutter: 1.5rem;
+    --slant: 5vw;
   }
 }
 
-/* Hebrew: Heebo Light for headings, Frank Ruhl Libre Light for the serif. */
+/* Jost has no Hebrew letters, so those fall through to Fredoka (loaded in a
+   light weight only): one even stroke, round shapes, round ends like the g. */
 :root[lang='he'] {
-  --font-heading: 'Heebo', sans-serif;
-  --font-body: 'Frank Ruhl Libre', serif;
   --tight: normal;
 }

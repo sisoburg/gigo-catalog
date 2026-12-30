@@ -1,7 +1,7 @@
 .main {
   width: 100%;
   min-height: 90svh;
-  padding: 5.5rem 0 var(--space-7);
+  padding: 5rem 0 calc(var(--space-7) + var(--slant));
   outline: none;
 }
 
@@ -39,9 +39,8 @@
   min-height: 2.75rem;
   font-family: var(--font-heading);
   font-size: var(--text-label);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: var(--tight);
-  text-transform: uppercase;
 }
 
 .main > .back {
@@ -62,67 +61,61 @@
 }
 
 .info {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1rem var(--gutter);
-  padding: 1rem var(--edge) 0;
+  padding: 1.25rem var(--edge) 0;
 }
 
-.name,
-.price {
+.name {
+  margin-top: 0.25rem;
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 4.6vw, 4rem);
-  font-weight: 300;
-  line-height: 1.02;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 400;
+  line-height: 1;
   letter-spacing: var(--tight);
-  text-transform: uppercase;
+  color: var(--blue-deep);
+  text-wrap: balance;
 }
 
 .price {
-  text-align: end;
+  margin-top: 0.75rem;
+  font-size: clamp(1.5rem, 2vw, 2rem);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.info .back {
-  align-self: start;
-  justify-self: start;
-}
-
 .details {
-  grid-column: 1 / -1;
-  font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.3rem);
 }
 
-.details > p {
-  padding-block: 0.9rem;
-  border-bottom: 1px solid var(--color-fg);
+.details > p + p {
+  margin-top: 0.75rem;
 }
 
 .details > .priceNote {
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: var(--color-fg-muted);
 }
 
-@media (min-width: 760px) {
+@media (min-width: 860px) {
+  .piece {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 4vw;
+    align-items: start;
+    padding-inline: var(--edge);
+  }
+
+  .galleryWrap {
+    /* Whole photo and its thumbnails on one screen. */
+    width: min(100%, calc((100svh - 15rem) * 0.8));
+    min-width: 24rem;
+    margin-inline-start: auto;
+  }
+
   .info {
-    grid-template-columns: repeat(12, 1fr);
-    row-gap: 1.5rem;
-  }
-
-  .name {
-    grid-column: 1 / 10;
-  }
-
-  .price {
-    grid-column: 10 / 13;
-  }
-
-  .info .back {
-    grid-column: 1 / 6;
-  }
-
-  .details {
-    grid-column: 7 / 13;
+    position: sticky;
+    top: 6.5rem;
+    padding: 0;
   }
 }
 

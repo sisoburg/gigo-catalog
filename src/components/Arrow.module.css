@@ -1,28 +1,38 @@
 .arrow {
-  --dir: 1;
+  position: relative;
   display: inline-block;
   flex: none;
-  width: 1.5em;
-  height: auto;
-  overflow: visible;
-  transform: scaleX(var(--dir));
-  transition: transform 0.4s var(--ease-signature);
+  width: 1.7em;
+  height: 0.42em;
+  vertical-align: 0.12em;
+  transition: width 0.45s var(--ease-signature);
 }
 
-.back {
-  --dir: -1;
+.arrow::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.75px);
+  inset-inline: 0;
+  height: 1.5px;
+  background: currentColor;
 }
 
-:global([dir='rtl']) .arrow {
-  --dir: -1;
+.arrow::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-:global([dir='rtl']) .back {
-  --dir: 1;
+.back::after {
+  inset-inline: 0 auto;
 }
 
 @media (hover: hover) {
   :is(a, button):hover .arrow {
-    transform: translateX(calc(var(--dir) * 0.45em)) scaleX(var(--dir));
+    width: 2.5em;
   }
 }

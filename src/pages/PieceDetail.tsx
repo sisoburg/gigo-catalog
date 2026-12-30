@@ -131,24 +131,26 @@ export function PieceDetail() {
 
   return (
     <main id="main" tabIndex={-1} className={styles.main}>
-      <div className={overlayVisible ? `${styles.galleryWrap} ${styles.galleryHidden}` : styles.galleryWrap}>
-        <Gallery items={piece.gallery} backdrop={piece.name[locale]} firstImageRef={heroImgRef} />
-      </div>
-      <div ref={infoRef} className={styles.info}>
-        <h1 className={styles.name}>{piece.name[locale]}</h1>
-        <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
-        <Link to={category ? categoryPath(category.id) : '/shop/'} className={styles.back}>
-          <Arrow back /> {category ? category[locale] : locale === 'he' ? 'לכל התכשיטים' : 'All pieces'}
-        </Link>
-        <div className={styles.details}>
-          {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
-          <p className={styles.materials}>{piece.materials[locale]}</p>
-          {piece.goldAvailable && piece.price !== undefined && (
-            <p className={styles.priceNote}>
-              {locale === 'he' ? 'המחיר לכסף בלבד. זהב בהזמנה, והמחיר נקבע לפי ההזמנה.' : 'Price is for silver only. Gold is made to order and priced per order.'}
-            </p>
-          )}
-          {piece.category === 'rings' && <RingSizer piece={piece} />}
+      <div className={styles.piece}>
+        <div className={overlayVisible ? `${styles.galleryWrap} ${styles.galleryHidden}` : styles.galleryWrap}>
+          <Gallery items={piece.gallery} firstImageRef={heroImgRef} />
+        </div>
+        <div ref={infoRef} className={styles.info}>
+          <Link to={category ? categoryPath(category.id) : '/shop/'} className={styles.back}>
+            <Arrow back /> {category ? category[locale] : locale === 'he' ? 'לכל התכשיטים' : 'All pieces'}
+          </Link>
+          <h1 className={styles.name}>{piece.name[locale]}</h1>
+          <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
+          <div className={styles.details}>
+            {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
+            <p className={styles.materials}>{piece.materials[locale]}</p>
+            {piece.goldAvailable && piece.price !== undefined && (
+              <p className={styles.priceNote}>
+                {locale === 'he' ? 'המחיר לכסף בלבד. זהב בהזמנה, והמחיר נקבע לפי ההזמנה.' : 'Price is for silver only. Gold is made to order and priced per order.'}
+              </p>
+            )}
+            {piece.category === 'rings' && <RingSizer piece={piece} />}
+          </div>
         </div>
       </div>
       <PieceRow title={locale === 'he' ? 'תכשיטים דומים' : 'Similar jewels'} pieces={relatedPieces} />

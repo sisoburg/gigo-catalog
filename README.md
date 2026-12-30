@@ -27,14 +27,16 @@ Opens at `http://localhost:5173/gigo-catalog/`.
 
 ## Design
 
-- **Three papers** (`src/styles/tokens.css`): royal blue (home, footer), sage
-  (custom), beige (shop, piece pages, about). `src/lib/field.ts` maps routes to
-  papers; a section can switch with `data-field="blue|sage|beige"`.
-- **Type:** Jost + Newsreader; in Hebrew, Heebo + Frank Ruhl Libre.
-- **Which photo goes where** (`src/lib/artDirection.ts`): each piece's simple
-  cover, the bold photo it turns into on hover, and the home page frames. It
-  overrides the cover set in `/admin`; pieces not listed use the `/admin` cover
-  and the next photo in their gallery.
+- **Three papers** (`src/styles/tokens.css`): sage (shop, piece pages), royal
+  blue (home bar, custom, footer), blush (about, home categories).
+  `src/lib/field.ts` maps routes to papers; a section can switch with
+  `data-field="blue|sage|blush"`, and `.sheet` gives it a slanted top edge.
+- **Photos** have hand-cut edges (`--cut-a`, `--cut-b`), not outlines. Links end
+  in a line and a ball (`Arrow`), after the tip of the g.
+- **Type:** Jost; its Hebrew letters come from Fredoka (light). Sentence case.
+- **Photos on the site:** piece covers and the home hero come from `/admin`.
+  `src/lib/artDirection.ts` only holds hover photos and the home category
+  photos.
 
 ## Logging into admin
 

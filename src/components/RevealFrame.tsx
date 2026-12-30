@@ -12,14 +12,16 @@ interface RevealFrameProps {
   className?: string
 }
 
-/** A thin-lined photo that turns into a second one: on hover (or keyboard
- *  focus) of the link around it, and on touch screens, which have no hover,
- *  while it passes through the middle of the screen. */
+/** A photo that turns into a second one: on hover (or keyboard focus) of the
+ *  link around it. Touch screens have no hover, so there it dissolves once, when
+ *  the photo is well in view, and only resets after it has left the screen: it
+ *  never changes back and forth under the visitor's finger. */
 export function RevealFrame({ cover, hover, size = 'medium', eager = false, className }: RevealFrameProps) {
   const { locale } = useLanguage()
   const ref = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
-  const [centered, setCentered] = useState(false)
+  const [shown, setShown] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const el = ref.current
@@ -35,21 +37,29 @@ export function RevealFrame({ cover, hover, size = 'medium', eager = false, clas
     )
     nearObserver.observe(el)
 
-    let centerObserver: IntersectionObserver | undefined
+    let touchObserver: IntersectionObserver | undefined
     if (window.matchMedia('(hover: none)').matches) {
-      centerObserver = new IntersectionObserver(([entry]) => setCentered(entry.isIntersecting), { rootMargin: '-42% 0px -42% 0px' })
-      centerObserver.observe(el)
+      touchObserver = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) setShown(false)
+          // Tall photos may never fit whole, so "well in view" is most of the
+          // photo or most of the screen.
+          else if (entry.intersectionRatio >= 0.85 || entry.intersectionRect.height >= window.innerHeight * 0.6) setShown(true)
+        },
+        { threshold: [0, 0.25, 0.5, 0.7, 0.85, 1] },
+      )
+      touchObserver.observe(el)
     }
     return () => {
       nearObserver.disconnect()
-      centerObserver?.disconnect()
+      touchObserver?.disconnect()
     }
   }, [hover])
 
   return (
-    <div ref={ref} className={[styles.frame, centered && styles.on, className].filter(Boolean).join(' ')}>
+    <div ref={ref} className={[styles.frame, ready && styles.ready, shown && styles.on, className].filter(Boolean).join(' ')}>
       <img src={cover[size]} alt={cover.alt[locale]} loading={eager ? 'eager' : 'lazy'} draggable={false} />
-      {hover && near && <img className={styles.second} src={hover[size]} alt="" draggable={false} />}
+      {hover && near && <img className={styles.second} src={hover[size]} alt="" draggable={false} onLoad={() => setReady(true)} />}
     </div>
   )
 }

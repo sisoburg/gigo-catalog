@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PieceMedia } from '../data/types'
 import { useLanguage } from '../i18n/LanguageContext'
-import { Arrow } from './Arrow'
 import { Lightbox } from './Lightbox'
 import styles from './Gallery.module.css'
 
 interface GalleryProps {
   items: PieceMedia[]
-  /** Set huge behind the photos. Decoration: the page has its own heading. */
-  backdrop?: string
   /** The first slide's <img> is the morph target for the carousel->detail transition. */
   firstImageRef?: React.Ref<HTMLImageElement>
 }
@@ -21,7 +18,7 @@ interface TrackItem {
   realIndex: number
 }
 
-export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
+export function Gallery({ items, firstImageRef }: GalleryProps) {
   const { locale, dir } = useLanguage()
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -84,7 +81,9 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
       if (!track) return
       const clamped = Math.max(0, Math.min(trackItems.length - 1, index))
       const item = track.children[clamped] as HTMLElement | undefined
-      item?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+      if (!item) return
+      // Not scrollIntoView: that could also move the page.
+      track.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - track.clientWidth / 2, behavior: instant ? 'instant' : 'smooth' })
     },
     [trackItems.length],
   )
@@ -156,26 +155,29 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
       frame = requestAnimationFrame(update)
     }
 
+    // Slides change width with the window: stay on the photo being looked at.
+    let width = track.clientWidth
+    const resizeObserver = new ResizeObserver(() => {
+      if (track.clientWidth === width) return
+      width = track.clientWidth
+      goToIndex(domIndexRef.current, true)
+    })
+    resizeObserver.observe(track)
+
     update()
     track.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
 
     return () => {
       if (frame) cancelAnimationFrame(frame)
       if (settleTimer) window.clearTimeout(settleTimer)
       track.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      resizeObserver.disconnect()
     }
   }, [trackItems, goToIndex])
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.viewport}>
-        {backdrop && (
-          <span className={styles.backdrop} aria-hidden="true">
-            {backdrop}
-          </span>
-        )}
         {items.length > 1 && (
           <button
             type="button"
@@ -183,7 +185,7 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
             onClick={goVisualLeft}
             aria-label={locale === 'he' ? 'הקודם' : 'Previous'}
           >
-            <Arrow back={dir === 'ltr'} />
+            <Chevron flipped />
           </button>
         )}
         <div
@@ -225,7 +227,7 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
             onClick={goVisualRight}
             aria-label={locale === 'he' ? 'הבא' : 'Next'}
           >
-            <Arrow back={dir === 'rtl'} />
+            <Chevron />
           </button>
         )}
       </div>
@@ -237,21 +239,30 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
         />
       )}
       {items.length > 1 && (
-        <div className={styles.dots} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
-          {items.map((_, index) => (
+        <div className={styles.thumbs} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
+          {items.map((item, index) => (
             <button
               key={index}
               type="button"
               role="tab"
               aria-selected={index === activeIndex}
               aria-label={locale === 'he' ? `תמונה ${index + 1} מתוך ${items.length}` : `Photo ${index + 1} of ${items.length}`}
-              className={index === activeIndex ? `${styles.dot} ${styles.dotActive}` : styles.dot}
+              className={index === activeIndex ? `${styles.thumb} ${styles.thumbActive}` : styles.thumb}
               onClick={() => goToIndex(index + 1)}
-            ></button>
+            >
+              <img src={item.kind === 'photo' ? item.thumbnail : item.poster} alt="" loading="lazy" /></button>
           ))}
         </div>
       )}
     </div>
+  )
+}
+
+function Chevron({ flipped }: { flipped?: boolean }) {
+  return (
+    <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={flipped ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
+      <path d="M2 2l8 8-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 

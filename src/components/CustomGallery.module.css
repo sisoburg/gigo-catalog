@@ -1,12 +1,12 @@
 .section {
-  padding: var(--space-5) var(--edge) var(--space-6);
+  padding: var(--space-5) var(--edge) calc(var(--space-6) + var(--slant));
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 2rem var(--gutter);
-  align-items: end;
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -18,8 +18,8 @@
   aspect-ratio: 4 / 5;
   padding: 0;
   overflow: hidden;
-  border: var(--image-stroke);
   background: var(--color-bg-raised);
+  clip-path: var(--cut-a);
   cursor: zoom-in;
 }
 
