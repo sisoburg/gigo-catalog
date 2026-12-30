@@ -1,5 +1,6 @@
 .wrapper {
-  --slide-w: 86%;
+  --slide-h: min(66svh, 100vw);
+  --slide-w: calc(var(--slide-h) * 0.8);
 }
 
 .viewport {
@@ -16,25 +17,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
+  width: 3.5rem;
   height: 3rem;
-  clip-path: var(--cut-tab);
   padding: 0;
-  color: var(--blush);
-  background: var(--blue);
+  font-size: 1.2rem;
+  color: var(--ink);
+  background: var(--color-bg);
 }
 
 .arrowLeft {
-  left: 1rem;
+  left: var(--edge);
 }
 
 .arrowRight {
-  right: 1rem;
+  right: var(--edge);
 }
 
 .arrowLeft:focus-visible,
 .arrowRight:focus-visible,
-.thumb:focus-visible {
+.dot:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
@@ -42,7 +43,7 @@
 .track {
   position: relative;
   display: flex;
-  gap: 0.75rem;
+  gap: clamp(0.5rem, 2vw, 2rem);
   padding-inline: calc(50% - var(--slide-w) / 2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -68,11 +69,10 @@
 
 .slide {
   flex: 0 0 var(--slide-w);
-  aspect-ratio: 4 / 5;
+  height: var(--slide-h);
   scroll-snap-align: center;
   overflow: hidden;
   background: var(--color-bg-raised);
-  clip-path: var(--cut-a);
 }
 
 .media {
@@ -84,52 +84,36 @@
   cursor: zoom-in;
 }
 
-.thumbs {
+.dots {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-inline: var(--edge);
+  justify-content: center;
+  margin-top: 0.5rem;
 }
 
-.thumb {
-  width: 3.5rem;
-  aspect-ratio: 4 / 5;
+.dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.75rem;
   padding: 0;
-  overflow: hidden;
-  opacity: 0.6;
-  clip-path: var(--cut-b);
-  transition: opacity 0.25s ease;
 }
 
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.dot::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  transition: scale 0.3s var(--ease-signature);
 }
 
-.thumb:hover,
-.thumbActive {
-  opacity: 1;
+.dotActive::before {
+  scale: 2.4;
 }
 
-@media (max-width: 859px) {
+@media (max-width: 759px) {
   .arrowLeft,
   .arrowRight {
     display: none;
-  }
-}
-
-@media (min-width: 860px) {
-  .wrapper {
-    --slide-w: 100%;
-  }
-
-  .thumbs {
-    padding-inline: 0;
-  }
-
-  .thumb {
-    width: 4.5rem;
   }
 }

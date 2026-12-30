@@ -35,20 +35,20 @@ export function Shop() {
   return (
     <main id="main" tabIndex={-1} className={styles.main} aria-busy={loading}>
       <header className={styles.head}>
-        <h1 className={styles.title}>
-          {title}
-          {count > 0 && <sup className={styles.count}>{count}</sup>}
-        </h1>
-        <nav className={styles.filters} aria-label={he ? 'קטגוריות' : 'Categories'}>
-          <NavLink to="/shop/" end>
-            {he ? 'הכל' : 'All'}
-          </NavLink>
-          {CATEGORIES.map((c) => (
-            <NavLink key={c.id} to={categoryPath(c.id)}>
-              {c[locale]}
+        <p className={styles.count}>{loading || error ? '' : count}</p>
+        <div>
+          <h1 className={styles.title}>{title}</h1>
+          <nav className={styles.filters} aria-label={he ? 'קטגוריות' : 'Categories'}>
+            <NavLink to="/shop/" end>
+              {he ? 'הכל' : 'All'}
             </NavLink>
-          ))}
-        </nav>
+            {CATEGORIES.map((c) => (
+              <NavLink key={c.id} to={categoryPath(c.id)}>
+                {c[locale]}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
       </header>
 
       {error && <p className={styles.state}>{he ? 'שגיאה בטעינת הקולקציה. נסו לרענן.' : 'Something went wrong loading the collection. Try refreshing.'}</p>}

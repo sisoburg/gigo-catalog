@@ -27,13 +27,10 @@ Opens at `http://localhost:5173/gigo-catalog/`.
 
 ## Design
 
-- **Three papers** (`src/styles/tokens.css`): sage (shop, piece pages), royal
-  blue (home bar, custom, footer), blush (about, home categories).
-  `src/lib/field.ts` maps routes to papers; a section can switch with
-  `data-field="blue|sage|blush"`, and `.sheet` gives it a slanted top edge.
-- **Photos** have hand-cut edges (`--cut-a`, `--cut-b`), not outlines. Links end
-  in a line and a ball (`Arrow`), after the tip of the g.
-- **Type:** Jost; its Hebrew letters come from Fredoka (light). Sentence case.
+- **One solid colour per page** (`src/styles/tokens.css`): royal blue (home,
+  menu, footer), sage (shop, piece pages), blush (custom, about).
+  `src/lib/field.ts` maps routes to colours.
+- **Type:** Jost + Newsreader; in Hebrew, IBM Plex Sans Hebrew Light.
 - **Photos on the site:** piece covers and the home hero come from `/admin`.
   `src/lib/artDirection.ts` only holds hover photos and the home category
   photos.

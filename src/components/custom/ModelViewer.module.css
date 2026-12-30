@@ -8,7 +8,6 @@
   position: relative;
   width: 100%;
   aspect-ratio: var(--stage-ratio, 4 / 5);
-  clip-path: var(--cut-b);
   background: radial-gradient(circle at 50% 40%, #4a463e, var(--ink));
   overflow: hidden;
   cursor: grab;
@@ -42,7 +41,6 @@
   padding-inline: 1rem;
   border: 0;
   background: var(--color-bg-raised);
-  clip-path: var(--cut-tab);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -77,7 +75,6 @@
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
-  clip-path: var(--cut-tab);
   background: var(--color-bg);
   color: var(--color-fg);
   font: inherit;
@@ -117,7 +114,6 @@
   flex: 1;
   min-height: 0;
   aspect-ratio: auto;
-  clip-path: none;
   border: 0;
 }
 

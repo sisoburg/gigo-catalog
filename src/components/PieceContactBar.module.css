@@ -9,7 +9,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
   background: var(--color-bg);
-  box-shadow: 0 -1px 0 var(--color-line);
+  border-top: var(--rule);
 }
 
 .label {
@@ -22,7 +22,7 @@
 .name {
   font-family: var(--font-heading);
   font-size: 1.1rem;
-  font-weight: 400;
+  font-weight: 300;
   letter-spacing: var(--tight);
   white-space: nowrap;
   overflow: hidden;
@@ -43,10 +43,11 @@
   gap: 0.4em;
   min-height: 2.75rem;
   padding-inline: 1.25rem;
-  clip-path: var(--cut-tab);
   font-family: var(--font-heading);
   font-size: 1.05rem;
-  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--tight);
+  font-weight: 300;
   color: var(--color-on-brand);
   background: var(--color-brand);
   transition: background-color 0.2s ease;

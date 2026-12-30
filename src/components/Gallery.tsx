@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PieceMedia } from '../data/types'
 import { useLanguage } from '../i18n/LanguageContext'
+import { Arrow } from './Arrow'
 import { Lightbox } from './Lightbox'
 import styles from './Gallery.module.css'
 
@@ -185,7 +186,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
             onClick={goVisualLeft}
             aria-label={locale === 'he' ? 'הקודם' : 'Previous'}
           >
-            <Chevron flipped />
+            <Arrow back={dir === 'ltr'} />
           </button>
         )}
         <div
@@ -227,7 +228,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
             onClick={goVisualRight}
             aria-label={locale === 'he' ? 'הבא' : 'Next'}
           >
-            <Chevron />
+            <Arrow back={dir === 'rtl'} />
           </button>
         )}
       </div>
@@ -239,30 +240,21 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
         />
       )}
       {items.length > 1 && (
-        <div className={styles.thumbs} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
-          {items.map((item, index) => (
+        <div className={styles.dots} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
+          {items.map((_, index) => (
             <button
               key={index}
               type="button"
               role="tab"
               aria-selected={index === activeIndex}
               aria-label={locale === 'he' ? `תמונה ${index + 1} מתוך ${items.length}` : `Photo ${index + 1} of ${items.length}`}
-              className={index === activeIndex ? `${styles.thumb} ${styles.thumbActive}` : styles.thumb}
+              className={index === activeIndex ? `${styles.dot} ${styles.dotActive}` : styles.dot}
               onClick={() => goToIndex(index + 1)}
-            >
-              <img src={item.kind === 'photo' ? item.thumbnail : item.poster} alt="" loading="lazy" /></button>
+            ></button>
           ))}
         </div>
       )}
     </div>
-  )
-}
-
-function Chevron({ flipped }: { flipped?: boolean }) {
-  return (
-    <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={flipped ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
-      <path d="M2 2l8 8-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }
 

@@ -2,19 +2,26 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 3rem var(--gutter);
-    padding: calc(var(--space-6) + var(--slant)) var(--edge) 2rem;
+  margin-top: auto;
+  padding: var(--space-6) var(--edge) 2rem;
 }
 
 .logo {
-  height: clamp(8rem, 15vw, 14rem);
+  /* The mark as a stencil, so it takes the text colour of the paper. */
+  height: clamp(12rem, 34vw, 30rem);
+  aspect-ratio: 859 / 1225;
+  background: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+  -webkit-mask: var(--mark) center / contain no-repeat;
 }
 
 .links {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 3.6vw, 3.4rem);
-  font-weight: 400;
+  font-size: var(--text-title);
+  font-weight: 300;
   line-height: 1.1;
   letter-spacing: var(--tight);
+  text-transform: uppercase;
 }
 
 .links a {

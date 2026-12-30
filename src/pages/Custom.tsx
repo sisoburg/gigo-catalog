@@ -115,7 +115,7 @@ export function Custom() {
 
       <CustomGallery />
 
-      <section data-field="blush" className={`sheet ${styles.piece}`} aria-labelledby="liza">
+      <section className={styles.piece} aria-labelledby="liza">
         <Intro
           id="liza"
           name={{ en: 'Liza ring', he: 'טבעת ליזה' }}
@@ -167,7 +167,7 @@ export function Custom() {
         </div>
       </section>
 
-      <section data-field="sage" className={`sheet sheetBack ${styles.piece} ${styles.flipped}`} aria-labelledby="bracelet">
+      <section className={`${styles.piece} ${styles.flipped}`} aria-labelledby="bracelet">
         <Intro
           id="bracelet"
           name={{ en: 'Aryeh bracelet', he: 'צמיד אריה' }}
@@ -198,7 +198,7 @@ export function Custom() {
         </div>
       </section>
 
-      <section data-field="blush" className={`sheet ${styles.piece}`} aria-labelledby="own">
+      <section className={styles.piece} aria-labelledby="own">
         <Intro
           id="own"
           name={{ en: 'Your own design', he: 'עיצוב משלכם' }}

@@ -6,9 +6,10 @@
   margin-bottom: 2rem;
   padding-inline: var(--edge);
   font-family: var(--font-heading);
-  font-size: clamp(1.8rem, 3vw, 2.75rem);
-  font-weight: 400;
+  font-size: var(--text-nav);
+  font-weight: 300;
   letter-spacing: var(--tight);
+  text-transform: uppercase;
 }
 
 .row {
@@ -25,7 +26,11 @@
 
 @media (min-width: 760px) {
   .row {
-    grid-auto-columns: calc((100% - 3 * var(--gutter)) / 4);
+    grid-auto-columns: calc((100% - 5 * var(--gutter)) / 6);
   }
 
+  /* One seat left empty, like a gap in a display tray. */
+  .row > :nth-child(4) {
+    grid-column: 6;
+  }
 }

@@ -20,7 +20,8 @@ html {
 body {
   background: var(--color-bg);
   color: var(--color-fg);
-  font-family: var(--font-body, system-ui, sans-serif);
+  font-family: var(--font-body, Georgia, serif);
+  font-weight: 300;
   font-size: 1.125rem;
   line-height: 1.45;
   overflow-x: hidden;
@@ -110,9 +111,4 @@ p {
 [id='custom'],
 [id='contact'] {
   scroll-margin-top: 4.5rem;
-}
-
-/* A cut edge would cut the focus ring off too. */
-:is(a, button):focus-visible {
-  clip-path: none;
 }

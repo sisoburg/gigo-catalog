@@ -1,4 +1,4 @@
-/* A scrap of paper, like the category tabs. */
+/* A plain solid block. */
 .button {
   display: inline-flex;
   align-items: center;
@@ -9,7 +9,9 @@
   color: var(--color-on-brand);
   font-family: var(--font-heading);
   font-size: var(--text-label);
-  clip-path: var(--cut-tab);
+  font-weight: 300;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
   transition: background-color 0.2s ease;
 }
 

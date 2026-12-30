@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { whatsappHref } from '../lib/contact'
 import { Arrow } from './Arrow'
-import { Mark } from './Mark'
+import logoMask from '../assets/brand/logo-mask.png'
 import styles from './Footer.module.css'
 
 export function Footer() {
@@ -13,8 +14,8 @@ export function Footer() {
   const onCustom = pathname.startsWith('/custom')
 
   return (
-    <footer id="contact" data-field="blue" className={`sheet ${styles.footer}`}>
-      <Mark className={styles.logo} />
+    <footer id="contact" data-field="blue" className={styles.footer}>
+      <div className={styles.logo} style={{ '--mark': `url(${logoMask})` } as CSSProperties} role="img" aria-label="GIGO" />
       <div className={styles.links}>
         <a href="https://www.instagram.com/gigo_jewelry/" target="_blank" rel="noopener noreferrer">
           {he ? 'אינסטגרם' : 'Instagram'} <Arrow />

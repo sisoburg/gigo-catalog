@@ -28,7 +28,7 @@ export const PIECE_HOVER: Record<string, string[]> = {
   'carry-gold-necklace': ['09918ec1-d9e2-4691-a322-49287a563f4e', 'caf6924b-c835-4019-b0e4-53559a56e7df'],
 }
 
-/** The bold photo beside the hero on the home page. The hero itself is set in
+/** The bold photo beside the hero at the top of the home page. The hero itself is set in
  *  /admin (Hero). */
 export const HOME_BOLD = '64784300-0f78-4b29-9131-bb7d71009be5'
 

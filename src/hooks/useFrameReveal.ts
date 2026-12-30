@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/** Photos marked data-frame inside the returned ref settle into place, once, as they
+/** Photos marked data-frame inside the returned ref wipe open, once, as they
  *  scroll in. Re-run (via deps) when more frames appear. */
 export function useFrameReveal<T extends HTMLElement>(deps: DependencyList) {
   const ref = useRef<T | null>(null)
@@ -14,13 +14,13 @@ export function useFrameReveal<T extends HTMLElement>(deps: DependencyList) {
     const fresh = gsap.utils.toArray<HTMLElement>('[data-frame]:not([data-seen])', root)
     if (fresh.length === 0) return
     const ctx = gsap.context(() => {
-      gsap.set(fresh, { opacity: 0, y: 36, rotate: (i: number) => (i % 2 ? 1.2 : -1.2) })
+      gsap.set(fresh, { clipPath: 'inset(100% 0% 0% 0%)' })
       ScrollTrigger.batch(fresh, {
         start: 'top 92%',
         once: true,
         onEnter: (batch) => {
           for (const el of batch) (el as HTMLElement).dataset.seen = ''
-          gsap.to(batch, { opacity: 1, y: 0, rotate: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, clearProps: 'opacity,transform' })
+          gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power3.out', stagger: 0.12, clearProps: 'clipPath' })
         },
       })
     }, root)

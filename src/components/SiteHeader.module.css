@@ -8,12 +8,19 @@
   height: calc(3.5rem + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) var(--edge) 0;
   color: var(--color-fg);
-  background: var(--color-bg);
   transition: transform 0.45s var(--ease-signature);
 }
 
 .hidden:not(:focus-within) {
   transform: translateY(-101%);
+}
+
+.scrolled {
+  background: var(--color-bg);
+}
+
+.markOff {
+  visibility: hidden;
 }
 
 .mark svg {
@@ -22,7 +29,7 @@
   height: 1.15rem;
 }
 
-/* Two lines ending in a ball, like the arrows. */
+/* Two thin lines. */
 .toggle {
   display: grid;
   place-items: center;
@@ -36,7 +43,7 @@
 .cross {
   position: relative;
   width: 2rem;
-  height: 1rem;
+  height: 0.6rem;
 }
 
 .bars::before,
@@ -46,25 +53,21 @@
   content: '';
   position: absolute;
   inset-inline: 0;
-  height: 0.5rem;
-  background:
-    radial-gradient(circle closest-side, currentColor 92%, transparent) right center / 0.5rem 0.5rem no-repeat,
-    linear-gradient(currentColor, currentColor) left center / calc(100% - 0.25rem) 1.5px no-repeat;
-  transition: scale 0.35s var(--ease-signature);
+  height: 1.5px;
+  background: currentColor;
 }
 
 .bars::before {
-  top: -0.05rem;
+  top: 0;
 }
 
 .bars::after {
-  bottom: -0.05rem;
-  rotate: 180deg;
+  bottom: 0;
 }
 
 .cross::before,
 .cross::after {
-  top: 0.25rem;
+  top: calc(50% - 0.75px);
   rotate: 45deg;
 }
 
@@ -87,12 +90,6 @@
   padding: 0;
   border: 0;
   overflow: hidden;
-  /* The sheet is the coloured part; beside it the page shows through. */
-  background: none !important;
-}
-
-.menu::backdrop {
-  background: rgb(12 20 50 / 0.35);
 }
 
 .sheet {
@@ -130,16 +127,18 @@
   justify-items: start;
   gap: 0.25rem;
   font-family: var(--font-heading);
-  font-size: clamp(2.9rem, min(13vw, 10dvh), 4.4rem);
+  font-size: clamp(2.6rem, min(13vw, 12dvh), 8rem);
+  font-weight: 300;
+  line-height: 1.05;
+  text-transform: uppercase;
   white-space: nowrap;
-  line-height: 1.2;
   letter-spacing: var(--tight);
 }
 
 .nav a {
   text-decoration: underline transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
   transition: text-decoration-color 0.2s ease;
 }
 
@@ -164,41 +163,8 @@
     height: 1.5rem;
   }
 
-  /* A sheet along one side, its edge cut at an angle. */
-  .sheet {
-    width: min(44vw, 40rem);
-    margin-inline-start: auto;
-    padding-inline-start: 7rem;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 5rem 100%);
-  }
-
-  :global([dir='rtl']) .sheet {
-    clip-path: polygon(0 0, 100% 0, calc(100% - 5rem) 100%, 0 100%);
-  }
-
   .close {
     top: 1rem;
-  }
-
-  @keyframes lay {
-    from {
-      transform: translateX(var(--from, 100%));
-    }
-  }
-
-  :global([dir='rtl']) .sheet {
-    --from: -100%;
-  }
-}
-
-/* The menu button lies on the blue sheet, the name on the blush one. */
-@media (min-width: 1100px) {
-  .overPapers {
-    background: none;
-  }
-
-  .overPapers > .mark {
-    color: var(--blue);
   }
 }
 

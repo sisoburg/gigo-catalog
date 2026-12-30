@@ -6,9 +6,9 @@ import { Wordmark } from './Wordmark'
 import styles from './SiteHeader.module.css'
 
 /** GIGO at one end, the menu button at the other; everything else is in the
- *  menu, a blue sheet laid over the page. On the home page of a wide screen the
- *  bar floats over the three papers. It slides away on the way down and comes
- *  back on the way up. */
+ *  menu, which fills the screen in blue. The home page opens on the wall-sized
+ *  wordmark, so there the small one waits until you scroll. The bar slides away
+ *  on the way down and comes back on the way up. */
 export function SiteHeader() {
   const { pathname } = useLocation()
   const { locale, toggleLocale } = useLanguage()
@@ -59,12 +59,12 @@ export function SiteHeader() {
     }
   }, [])
 
-  const overPapers = pathname === '/' && !scrolled
-  const className = [styles.header, scrolled && styles.scrolled, hidden && styles.hidden, overPapers && styles.overPapers].filter(Boolean).join(' ')
+  const showMark = pathname !== '/' || scrolled
+  const className = [styles.header, scrolled && styles.scrolled, hidden && styles.hidden].filter(Boolean).join(' ')
 
   return (
     <header className={className}>
-      <Link to="/" className={styles.mark}>
+      <Link to="/" className={showMark ? styles.mark : `${styles.mark} ${styles.markOff}`}>
         <Wordmark title="GIGO" />
       </Link>
       <button type="button" className={styles.toggle} onClick={openMenu} aria-label={he ? 'תפריט' : 'Menu'} aria-haspopup="dialog" aria-expanded={open}>
@@ -76,8 +76,6 @@ export function SiteHeader() {
         data-field="blue"
         aria-label={he ? 'תפריט' : 'Menu'}
         onClose={() => setOpen(false)}
-        // Only a click beside the sheet lands on the dialog itself.
-        onClick={(e) => e.target === e.currentTarget && closeMenu()}
         data-lenis-prevent
       >
         <div className={styles.sheet}>
