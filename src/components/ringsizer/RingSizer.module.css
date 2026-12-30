@@ -6,11 +6,11 @@
   margin-top: var(--space-3);
   padding-inline: 1.25rem;
   background: transparent;
-  border: 1.5px solid var(--color-fg);
+  border: 1px solid var(--color-fg);
   border-radius: 999px;
-  font-family: var(--font-body);
+  font-family: var(--font-heading);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-fg);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -167,7 +167,7 @@
 
 .circle {
   box-sizing: border-box;
-  border: 1.5px solid var(--color-fg);
+  border: 1px solid var(--color-fg);
   border-radius: 50%;
   background: var(--color-bg-raised);
   position: relative;
@@ -189,7 +189,8 @@
   padding: 0.05em 0.4em;
   background: var(--color-bg-raised);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 400;
   color: var(--color-brand-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -278,7 +279,8 @@
   padding-inline: 1.25rem;
   border-radius: 999px;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 400;
   color: var(--color-on-brand);
   background: var(--color-brand);
 }
@@ -314,7 +316,7 @@
   position: relative;
   max-width: 100%;
   aspect-ratio: 85.6 / 53.98;
-  border: 1.5px solid var(--color-fg);
+  border: 1px solid var(--color-fg);
   border-radius: 4.5% / 7%;
   background: var(--color-bg-raised);
 }
@@ -325,7 +327,7 @@
   top: 30%;
   width: 14%;
   height: 20%;
-  border: 1.5px solid var(--color-fg);
+  border: 1px solid var(--color-fg);
   border-radius: 12%;
 }
 
@@ -334,5 +336,5 @@
   inset-inline: 0;
   bottom: 14%;
   height: 0;
-  border-top: 1.5px solid var(--color-fg);
+  border-top: 1px solid var(--color-fg);
 }

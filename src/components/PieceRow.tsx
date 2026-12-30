@@ -1,6 +1,6 @@
 import type { Piece } from '../data/types'
 import { useScrollReveal } from '../hooks/useScrollReveal'
-import { PieceMiniCard } from './PieceMiniCard'
+import { PieceCard } from './PieceCard'
 import styles from './PieceRow.module.css'
 
 interface PieceRowProps {
@@ -15,11 +15,13 @@ export function PieceRow({ title, pieces }: PieceRowProps) {
   return (
     <section ref={ref} className={styles.section}>
       <h2 className={styles.heading}>{title}</h2>
-      <div className={styles.row}>
+      <ul className={styles.row}>
         {pieces.map((piece) => (
-          <PieceMiniCard key={piece.slug} piece={piece} />
+          <li key={piece.slug}>
+            <PieceCard piece={piece} />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }

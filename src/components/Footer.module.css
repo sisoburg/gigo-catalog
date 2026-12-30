@@ -1,211 +1,61 @@
 .footer {
-  border-top: 1px solid var(--color-line);
-  margin-top: var(--space-7);
-}
-
-.inner {
-  max-width: 760px;
-  margin-inline: auto;
-  padding: var(--space-7) var(--space-4) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  text-align: center;
-}
-
-.eyebrow {
-  display: block;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-grey);
-  margin-bottom: var(--space-3);
-}
-
-/* Mobile: photos sit side by side in their own row above the text.
-   Desktop (see below): they flank the text block instead, bookend-style. */
-.about {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-areas:
-    'eyebrow eyebrow'
-    'noam ayala'
-    'text text';
-  justify-items: center;
-  align-items: start;
-  gap: var(--space-3) var(--space-4);
+  grid-template-columns: 1fr;
+  gap: 3rem var(--gutter);
+  margin-top: auto;
+  padding: var(--space-6) var(--edge) 2rem;
 }
 
-.about .eyebrow {
-  grid-area: eyebrow;
-  margin-bottom: 0;
-}
-
-.textBlock {
-  grid-area: text;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.person {
-  margin: 0;
-  width: 108px;
-}
-
-.personNoam {
-  grid-area: noam;
-  justify-self: end;
-}
-
-.personAyala {
-  grid-area: ayala;
-  justify-self: start;
-}
-
-@media (min-width: 860px) {
-  .about {
-    grid-template-columns: auto minmax(0, 480px) auto;
-    grid-template-areas:
-      'eyebrow eyebrow eyebrow'
-      'noam text ayala';
-    align-items: center;
-    gap: var(--space-5);
-  }
-
-  .personNoam {
-    justify-self: end;
-  }
-
-  .personAyala {
-    justify-self: start;
-  }
-
-  .person {
-    width: 150px;
-  }
-}
-
-.person img {
-  display: block;
-  width: 100%;
-  /* The <img> has width/height HTML attributes (800x1000, for the browser's
-     layout-shift-prevention heuristic); those act as a low-priority
-     presentational hint for the `height` property specifically, which
-     without an explicit override here left height:1000px literal and
-     starved aspect-ratio of a free dimension to compute. */
-  height: auto;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-}
-
-@media (min-width: 640px) {
-  .person {
-    width: 128px;
-  }
-}
-
-.person figcaption {
-  margin-top: var(--space-2);
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  color: var(--color-fg-muted);
-}
-
-.heading {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(1.25rem, 3.2vw, 1.6rem);
-  line-height: 1.35;
-  margin-bottom: var(--space-1);
-}
-
-.about p {
-  max-width: 48ch;
-  margin-inline: auto;
-  line-height: 1.7;
-  color: var(--color-fg-muted);
-}
-
-.contact {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.dm {
-  max-width: 40ch;
-  line-height: 1.6;
-  color: var(--color-fg-muted);
-  margin-bottom: var(--space-4);
+.logo {
+  /* The mark as a stencil, so it takes the text colour of the paper. */
+  height: clamp(12rem, 34vw, 30rem);
+  aspect-ratio: 859 / 1225;
+  background: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+  -webkit-mask: var(--mark) center / contain no-repeat;
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.instagram,
-.whatsapp {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.instagram:hover,
-.whatsapp:hover {
-  border-color: var(--color-fg);
-  background: var(--color-bg-raised);
-}
-
-.band {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-  text-align: center;
-}
-
-.bandLogo {
-  height: 4.5rem;
-  width: auto;
-}
-
-.bandHandle {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
   font-family: var(--font-heading);
-  font-size: 0.85rem;
-  letter-spacing: 0.18em;
+  font-size: var(--text-title);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  width: fit-content;
+  padding-block: 0.1em;
+}
+
+.links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .copyright {
-  font-size: 0.75rem;
-  opacity: 0.8;
+  font-size: 1rem;
 }
 
-@media (max-width: 480px) {
-  .links {
-    flex-direction: column;
-    align-items: stretch;
+@media (min-width: 760px) {
+  .footer {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
   }
 
-  .instagram,
-  .whatsapp {
-    justify-content: center;
+  .copyright {
+    grid-column: 1 / -1;
   }
 }

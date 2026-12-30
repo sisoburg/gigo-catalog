@@ -9,6 +9,8 @@ export interface LocalizedText {
 
 export interface PhotoMedia {
   kind: 'photo'
+  /** Database id, when the photo belongs to a piece. */
+  id?: string
   /** Public Supabase Storage URLs; pick the size that fits the context. */
   thumbnail: string
   medium: string
@@ -37,6 +39,8 @@ export interface Piece {
   goldAvailable: boolean
   category?: CategoryId
   cover: PhotoMedia
+  /** The bolder photo a piece card turns into on hover. */
+  hover?: PhotoMedia
   gallery: PieceMedia[]
 }
 

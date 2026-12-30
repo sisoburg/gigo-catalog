@@ -1,0 +1,88 @@
+.main {
+  width: 100%;
+  min-height: 90svh;
+  padding: 6rem 0 var(--space-7);
+  outline: none;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr 5fr;
+  gap: var(--gutter);
+  padding-inline: var(--edge);
+  font-family: var(--font-heading);
+  font-weight: 300;
+}
+
+.count,
+.title {
+  font-size: var(--text-title);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.1rem, 3vw, 2.75rem);
+  margin-top: 0.75rem;
+  font-size: clamp(1.1rem, 2vw, 1.75rem);
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+}
+
+.filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  color: var(--color-grey);
+  transition: color 0.2s ease;
+}
+
+.filters a:hover,
+.filters a[aria-current='page'] {
+  color: var(--color-fg);
+}
+
+.filters a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.main a:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
+}
+
+.group {
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+}
+
+.group + .group {
+  margin-top: var(--space-7);
+}
+
+.groupTitle {
+  margin-bottom: 2rem;
+  padding-inline: var(--edge);
+  font-family: var(--font-heading);
+  font-size: var(--text-title);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+}
+
+.groupTitle a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.state {
+  padding: var(--space-6) var(--edge);
+}

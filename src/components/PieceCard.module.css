@@ -1,0 +1,26 @@
+.card {
+  display: block;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 6px;
+}
+
+.name {
+  margin-top: 1rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+}
+
+.price {
+  margin-top: 0.35rem;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,25 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { scrollToId } from './SmoothScroll'
-import { InstagramLink } from './InstagramLink'
-import { LanguageSwitch } from './LanguageSwitch'
+import { Wordmark } from './Wordmark'
 import styles from './SiteHeader.module.css'
 
-/** Floating header. At the very top it's transparent (light over the home
- *  hero, dark elsewhere); once the page scrolls it gets a warm-white backing
- *  so it never sits on top of body text or photo labels, and on the way down
- *  it slides away to give a phone screen back its full height. */
+/** Bare text on the page's own paper. It slides away on the way down and comes
+ *  back, on a solid strip of that paper, on the way up. */
 export function SiteHeader() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
-  const { locale } = useLanguage()
+  const { locale, toggleLocale } = useLanguage()
   const he = locale === 'he'
-  const go = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault()
-    if (pathname === '/') scrollToId(id)
-    else navigate(`/#${id}`)
-  }
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
 
@@ -47,22 +38,36 @@ export function SiteHeader() {
     }
   }, [])
 
-  // The home page opens on photos, the custom page on brand red.
-  const overHero = (pathname === '/' || pathname.startsWith('/custom')) && !scrolled
-  const className = [styles.header, scrolled && styles.scrolled, overHero && styles.overHero, hidden && styles.hidden]
-    .filter(Boolean)
-    .join(' ')
+  // The home page opens on the wall-sized wordmark; no need for a second one.
+  const showMark = pathname !== '/' || scrolled
+  const className = [styles.header, scrolled && styles.scrolled, hidden && styles.hidden].filter(Boolean).join(' ')
 
   return (
     <header className={className}>
-      <InstagramLink />
+      <Link to="/" className={showMark ? styles.mark : `${styles.mark} ${styles.markOff}`} tabIndex={showMark ? 0 : -1} aria-hidden={!showMark}>
+        <Wordmark title="GIGO" />
+      </Link>
       <nav className={styles.nav} aria-label={he ? 'ניווט ראשי' : 'Main'}>
-        <a href="/#collection" onClick={go('collection')}>{he ? 'קולקציה' : 'Collection'}</a>
-        <Link to="/custom/">{he ? 'בהתאמה אישית' : 'Custom'}</Link>
-        <a href="/#about" onClick={go('about')} className={styles.optional}>{he ? 'אודות' : 'About'}</a>
-        <a href="/#contact" onClick={go('contact')}>{he ? 'צור קשר' : 'Contact'}</a>
+        <NavLink to="/shop/">{he ? 'תכשיטים' : 'Shop'}</NavLink>
+        <NavLink to="/custom/">{he ? 'התאמה אישית' : 'Custom'}</NavLink>
+        <NavLink to="/about/">{he ? 'אודות' : 'About'}</NavLink>
       </nav>
-      <LanguageSwitch />
+      <div className={styles.utility}>
+        <a
+          href="#contact"
+          className={styles.optional}
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToId('contact')
+          }}
+        >
+          {he ? 'צור קשר' : 'Contact'}
+        </a>
+        <button type="button" onClick={toggleLocale} lang={he ? 'en' : 'he'} aria-label={he ? 'Switch to English' : 'עבור לעברית'}>
+          <span className={styles.long}>{he ? 'English' : 'עברית'}</span>
+          <span className={styles.short}>{he ? 'EN' : 'עב'}</span>
+        </button>
+      </div>
     </header>
   )
 }

@@ -1,113 +1,80 @@
 .main {
   width: 100%;
+  outline: none;
   text-align: center;
 }
 
-/* --- Opening: the brand red, with a monogram drawing itself --- */
-.hero {
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-}
-
+/* --- Opening: sage, with a monogram drawing itself --- */
 .heroInner {
   display: grid;
   gap: var(--space-5);
-  max-width: 1100px;
-  min-height: min(92svh, 46rem);
-  margin-inline: auto;
-  padding: var(--space-6) var(--space-4) var(--space-5);
-  align-content: center;
+  padding: 5.5rem var(--edge) var(--space-5);
 }
 
 .heroText {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-4);
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: 0.9rem;
+  text-align: start;
 }
 
 .title {
-  max-width: 10ch;
   font-family: var(--font-heading);
-  font-size: clamp(3.4rem, 11vw, 6rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+  font-size: clamp(4.5rem, 17vw, 17rem);
+  font-weight: 300;
+  line-height: 0.85;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+  margin-inline-start: -0.05em;
 }
 
 :global([lang='he']) .title {
-  line-height: 1.08;
+  font-size: clamp(3.4rem, 12vw, 12rem);
+  line-height: 1.05;
 }
 
 .lead {
-  max-width: 26rem;
-  font-size: 1.15rem;
-  text-wrap: balance;
+  max-width: 30rem;
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  line-height: 1.35;
 }
 
 .chapters {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
+  gap: 0 2.5rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-nav);
+  font-weight: 300;
+  letter-spacing: var(--tight);
 }
 
 .chapters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
   min-height: 2.75rem;
-  padding-inline: 1.2rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  color: inherit;
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
+  padding: 0;
+  text-transform: uppercase;
 }
 
-.chapters button:hover {
-  background: var(--color-on-brand);
-  color: var(--color-brand-ink);
-}
-
-.hero :focus-visible {
-  outline: 2px solid var(--color-on-brand);
+.main :focus-visible {
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
 .heroMark {
-  height: clamp(10rem, 30vw, 22rem);
+  height: clamp(9rem, 24vw, 20rem);
 }
 
 /* --- One ground per piece --- */
 .piece {
   padding-block: var(--space-6);
-  background: var(--color-bg);
-}
-
-.night {
-  --color-bg: #16140f;
-  --color-bg-raised: #23201a;
-  --color-fg: #f7f4ef;
-  --color-fg-muted: #d9d4c8;
-  --color-grey: #b0aa9e;
-  --color-line: #45413a;
-  color: var(--color-fg);
-}
-
-.raised {
-  --stepper-ground: var(--color-bg-raised);
-  background: var(--color-bg-raised);
 }
 
 .inner {
-  max-width: 960px;
+  max-width: 1100px;
   margin-inline: auto;
   padding-inline: var(--space-4);
 }
@@ -115,14 +82,11 @@
 .name {
   font-family: var(--font-heading);
   font-size: clamp(3rem, 10vw, 5.5rem);
-  font-weight: 800;
+  font-weight: 300;
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
   text-wrap: balance;
-}
-
-.name span {
-  font-weight: 200;
 }
 
 .tagline {
@@ -131,7 +95,6 @@
   font-size: clamp(1.4rem, 4.5vw, 2.1rem);
   font-weight: 300;
   line-height: 1.25;
-  color: var(--color-brand);
   text-wrap: balance;
 }
 
@@ -155,9 +118,10 @@
   margin-bottom: var(--space-2);
   font-family: var(--font-heading);
   font-size: clamp(1.7rem, 5vw, 2.4rem);
-  font-weight: 700;
+  font-weight: 300;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -174,7 +138,7 @@
 .figure figcaption {
   margin-top: var(--space-2);
   color: var(--color-grey);
-  font-size: 0.85rem;
+  font-size: 1rem;
 }
 
 .wide,
@@ -183,7 +147,7 @@
   width: 100%;
   height: auto;
   object-fit: cover;
-  border-radius: 14px;
+  border: var(--image-stroke);
 }
 
 .photo {
@@ -250,30 +214,28 @@
 .home {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.5em;
   width: fit-content;
   min-height: 2.75rem;
   margin: var(--space-4) auto 0;
-  padding-inline: 1.4rem;
-  border: 1px solid var(--color-fg);
-  border-radius: 999px;
-}
-
-.home:hover {
-  background: var(--color-fg);
-  color: var(--color-bg);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 300;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
 }
 
 .closing {
-  padding: var(--space-6) var(--space-4) var(--space-3);
+  padding: var(--space-6) var(--space-4) var(--space-6);
 }
 
 .closingTitle {
   font-family: var(--font-heading);
   font-size: clamp(2.4rem, 8vw, 4.5rem);
-  font-weight: 800;
+  font-weight: 300;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -283,16 +245,7 @@
 
 @media (min-width: 860px) {
   .heroInner {
-    grid-template-columns: 3fr 2fr;
-    align-items: center;
-  }
-
-  .heroText {
-    align-items: flex-start;
-    text-align: start;
-  }
-
-  .chapters {
-    justify-content: flex-start;
+    grid-template-columns: 1fr auto;
+    align-items: end;
   }
 }

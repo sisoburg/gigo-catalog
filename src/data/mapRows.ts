@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { categoryOf } from '../lib/categories'
 import { materialsLine } from '../lib/materials'
+import { PIECE_ART } from '../lib/artDirection'
 import type { Tables } from '../lib/database.types'
 import type { Piece, PieceMedia, PhotoMedia, HeroMedia } from './types'
 
@@ -22,6 +23,7 @@ export function mapMediaRow(row: Tables<'media'>): PieceMedia {
   }
   return {
     kind: 'photo',
+    id: row.id,
     thumbnail: publicUrl(row.path_thumbnail!),
     medium: publicUrl(row.path_medium!),
     large: publicUrl(row.path_large!),
@@ -44,8 +46,13 @@ export function mapPieceRows(
 
   return pieceRows.map((p): Piece => {
     const mediaRowsForPiece = mediaByPiece.get(p.id) ?? []
-    const gallery = mediaRowsForPiece.map(mapMediaRow)
-    const coverRow = mediaRowsForPiece.find((m) => m.is_cover) ?? mediaRowsForPiece[0]
+    const art = PIECE_ART[p.slug]
+    const photoRow = (id?: string) => mediaRowsForPiece.find((m) => m.kind === 'photo' && m.id === id)
+    const coverRow = photoRow(art?.cover) ?? mediaRowsForPiece.find((m) => m.is_cover) ?? mediaRowsForPiece[0]
+    const hoverRow = photoRow(art?.hover) ?? mediaRowsForPiece.find((m) => m.kind === 'photo' && m !== coverRow)
+    // The piece page opens on the same two photos its card showed.
+    const lead = [coverRow, hoverRow].filter((m) => m !== undefined)
+    const gallery = [...lead, ...mediaRowsForPiece.filter((m) => !lead.includes(m))].map(mapMediaRow)
     const cover: PhotoMedia =
       coverRow && coverRow.kind === 'photo'
         ? (mapMediaRow(coverRow) as PhotoMedia)
@@ -67,6 +74,7 @@ export function mapPieceRows(
       goldAvailable: p.gold_available === true,
       category: categoryOf(p.slug, p.category),
       cover,
+      hover: hoverRow ? (mapMediaRow(hoverRow) as PhotoMedia) : undefined,
       gallery,
     }
   })

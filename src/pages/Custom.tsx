@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { whatsappHref } from '../lib/contact'
+import { Arrow } from '../components/Arrow'
+import { CustomGallery } from '../components/CustomGallery'
 import { LetterPairs } from '../components/custom/LetterPairs'
 import { ZoomImage } from '../components/custom/ZoomImage'
 import { Stepper, type Step } from '../components/custom/Stepper'
@@ -94,11 +96,9 @@ export function Custom() {
       <div className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroText}>
-            <Link to="/" className={styles.back}>
-              {he ? '→ חזרה לקולקציה' : '← Back to collection'}
-            </Link>
-            <h1 className={styles.title}>{he ? 'לענוד את הסיפור שלכם' : 'Wear your own story'}</h1>
+            <h1 className={styles.title}>{he ? 'בהתאמה אישית' : 'Custom'}</h1>
             <p className={styles.lead}>
+              {he ? 'לענוד את הסיפור שלכם. ' : 'Wear your own story. '}
               {he
                 ? 'אותיות, ציור, תמונה או רק רעיון. אנחנו הופכים אותם לתכשיט.'
                 : 'Letters, a drawing, a photo or only an idea. We turn it into jewelry.'}
@@ -106,7 +106,7 @@ export function Custom() {
             <nav className={styles.chapters} aria-label={he ? 'התכשיטים בעמוד' : 'Pieces on this page'}>
               {CHAPTERS.map((c) => (
                 <button key={c.id} type="button" onClick={() => scrollToId(c.id)}>
-                  {c[locale]}
+                  {c[locale]} <Arrow />
                 </button>
               ))}
             </nav>
@@ -117,7 +117,9 @@ export function Custom() {
         </div>
       </div>
 
-      <section className={styles.piece} aria-labelledby="liza">
+      <CustomGallery />
+
+      <section data-field="beige" className={styles.piece} aria-labelledby="liza">
         <div className={styles.inner}>
         <header className={styles.intro}>
           <h2 id="liza" className={styles.name}>
@@ -206,7 +208,7 @@ export function Custom() {
         </div>
       </section>
 
-      <section className={`${styles.piece} ${styles.night}`} aria-labelledby="bracelet">
+      <section data-field="blue" className={styles.piece} aria-labelledby="bracelet">
         <div className={styles.inner}>
         <header className={styles.intro}>
           <h2 id="bracelet" className={styles.name}>
@@ -286,7 +288,7 @@ export function Custom() {
         </div>
       </section>
 
-      <section className={`${styles.piece} ${styles.raised}`} aria-labelledby="own">
+      <section data-field="sage" className={styles.piece} aria-labelledby="own">
         <div className={styles.inner}>
         <header className={styles.intro}>
           <h2 id="own" className={styles.name}>
@@ -324,7 +326,7 @@ export function Custom() {
         </div>
       </section>
 
-      <div className={styles.closing}>
+      <div data-field="beige" className={styles.closing}>
         <p className={styles.closingTitle}>{he ? 'ומה יספר שלכם?' : 'What will yours say?'}</p>
         <div className={styles.cta}>
           <WhatsAppButton href={whatsappHref(locale, he ? 'היי! אשמח לתכשיט בהתאמה אישית: ' : "Hi! I'd like a custom piece: ")}>
@@ -332,7 +334,7 @@ export function Custom() {
           </WhatsAppButton>
         </div>
         <Link to="/" className={styles.home}>
-          {he ? '→ חזרה לעמוד הראשי' : '← Back to the main page'}
+          <Arrow back /> {he ? 'לעמוד הראשי' : 'Back to the main page'}
         </Link>
       </div>
     </main>

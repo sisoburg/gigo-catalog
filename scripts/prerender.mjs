@@ -2,6 +2,7 @@
 //   dist/piece/<slug>/index.html  — a real HTML page per piece (title, description,
 //                                    canonical, Product structured data, readable text)
 //   dist/index.html               — home page fallback now lists every piece
+//   dist/{shop,shop/<category>,about,custom}/index.html
 //   dist/sitemap.xml              — for Google Search Console
 // GitHub Pages then serves piece URLs with a 200 status instead of the 404.html
 // redirect, so Google can index each piece. The React app still takes over in the
@@ -47,6 +48,7 @@ async function fetchCatalog(url, key) {
     const cover = photos.find((m) => m.is_cover) ?? photos[0]
     return {
       slug: p.slug,
+      category: p.category,
       nameEn: clean(p.name_en),
       nameHe: clean(p.name_he),
       materialsEn: p.gold_available === true && !/gold/i.test(p.materials_en) ? clean(p.materials_en).replace(/sterling silver/i, '$& or gold') : clean(p.materials_en),
@@ -150,29 +152,61 @@ function homeList(pieces) {
     </main>`
 }
 
-const customUrl = `${SITE}/custom/`
+// Mirrors CATEGORIES in src/lib/categories.ts.
+const CATEGORIES = [
+  { id: 'rings', en: 'Rings', he: 'טבעות' },
+  { id: 'necklaces', en: 'Necklaces & Bracelets', he: 'שרשראות וצמידים' },
+  { id: 'earrings', en: 'Earrings', he: 'עגילים' },
+  { id: 'fine', en: 'Fine Jewelry', he: 'תכשיטי זהב' },
+]
 
-function writeCustomPage(template) {
-  const title = 'Custom jewelry · תכשיטים בהתאמה אישית | GIGO'
-  const desc = 'Your letters, your drawing, your idea: custom jewelry by GIGO. תכשיטים בהתאמה אישית.'
+const PAGES = [
+  {
+    path: 'custom',
+    title: 'Custom jewelry · תכשיטים בהתאמה אישית | GIGO',
+    desc: 'Your letters, your drawing, your idea: custom jewelry by GIGO. תכשיטים בהתאמה אישית.',
+  },
+  {
+    path: 'about',
+    title: 'About · אודות | GIGO Jewelry גיגו תכשיטים',
+    desc: 'GIGO is Noam, an architect, and Ayala, a jeweler, making jewelry by hand in Israel. נועם, אדריכל, ואיילה, צורפת.',
+  },
+  {
+    path: 'shop',
+    title: 'Shop · תכשיטים | GIGO Jewelry גיגו תכשיטים',
+    desc: 'All GIGO jewelry: rings, necklaces, earrings and gold, handmade in Israel. כל התכשיטים של גיגו.',
+    list: () => true,
+  },
+  ...CATEGORIES.map((c) => ({
+    path: `shop/${c.id}`,
+    title: `${c.en} · ${c.he} | GIGO Jewelry גיגו תכשיטים`,
+    desc: `${c.en} by GIGO, handmade in Israel. ${c.he} בעבודת יד מבית גיגו.`,
+    list: (p) => (p.category === 'bracelets' ? 'necklaces' : p.category) === c.id,
+  })),
+]
+
+function writePage(template, { path, title, desc, list }, pieces) {
+  const url = `${SITE}/${path}/`
   let html = replaceBlock(template, '<!-- SEO-HEAD-START', '<!-- SEO-HEAD-END -->', `
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}" />
-    <link rel="canonical" href="${customUrl}" />
+    <link rel="canonical" href="${url}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(desc)}" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="${customUrl}" />
+    <meta property="og:url" content="${url}" />
     <meta property="og:image" content="${SITE}/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     `)
+  const items = list ? pieces.filter(list) : []
   html = replaceBlock(html, '<!-- SEO-BODY-START -->', '<!-- SEO-BODY-END -->', `<main class="seo-fallback" style="max-width:40rem;margin:4rem auto;padding:0 1.5rem;font-family:sans-serif">
       <p><a href="/">GIGO Jewelry · גיגו תכשיטים</a></p>
       <h1>${esc(title)}</h1>
       <p>${esc(desc)}</p>
+      ${items.length ? `<ul>${items.map((p) => `<li><a href="/piece/${encodeURIComponent(p.slug)}/">${esc(p.nameEn)} · ${esc(p.nameHe)}</a></li>`).join('')}</ul>` : ''}
     </main>`)
-  mkdirSync(`${DIST}/custom`, { recursive: true })
-  writeFileSync(`${DIST}/custom/index.html`, html)
+  mkdirSync(`${DIST}/${path}`, { recursive: true })
+  writeFileSync(`${DIST}/${path}/index.html`, html)
 }
 
 async function main() {
@@ -185,7 +219,7 @@ async function main() {
     console.warn(`prerender: could not fetch catalog (${err.message}); writing home-only sitemap.`)
   }
 
-  writeCustomPage(template)
+  for (const page of PAGES) writePage(template, page, pieces)
 
   for (const p of pieces) {
     let html = replaceBlock(template, '<!-- SEO-HEAD-START', '<!-- SEO-HEAD-END -->', pieceHead(p))
@@ -203,7 +237,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10)
   const urls = [
     `  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
-    `  <url><loc>${customUrl}</loc></url>`,
+    ...PAGES.map((p) => `  <url><loc>${SITE}/${p.path}/</loc></url>`),
     ...pieces.map(
       (p) =>
         `  <url><loc>${pieceUrl(p)}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}${

@@ -2,7 +2,7 @@
 
 The GIGO jewelry catalog at https://gigojewelry.com — public and indexed by search engines. React + Vite + TypeScript on the frontend,
 Supabase for the database/storage/auth, deployed to GitHub Pages. Hebrew +
-English, RTL-aware, black-and-white editorial design.
+English, RTL-aware.
 
 ## Status
 
@@ -24,6 +24,17 @@ npm run dev
 ```
 
 Opens at `http://localhost:5173/gigo-catalog/`.
+
+## Design
+
+- **Three papers** (`src/styles/tokens.css`): royal blue (home, footer), sage
+  (custom), beige (shop, piece pages, about). `src/lib/field.ts` maps routes to
+  papers; a section can switch with `data-field="blue|sage|beige"`.
+- **Type:** Jost + Newsreader; in Hebrew, Heebo + Frank Ruhl Libre.
+- **Which photo goes where** (`src/lib/artDirection.ts`): each piece's simple
+  cover, the bold photo it turns into on hover, and the home page frames. It
+  overrides the cover set in `/admin`; pieces not listed use the `/admin` cover
+  and the next photo in their gallery.
 
 ## Logging into admin
 
@@ -106,8 +117,8 @@ exists on GitHub, no setup needed.
 
 ```
 src/
-  pages/            Home, PieceDetail (public site)
-  components/        Hero, Carousel, Gallery, BrandFilmstrip, etc.
+  pages/             Home, Shop, PieceDetail, Custom, About (public site)
+  components/        PieceGrid, RevealFrame, Gallery, SiteHeader, etc.
   data/              CatalogContext (live data fetch), types, DB row mapping
   admin/             /admin — login, piece CRUD, media upload/crop, hero
   lib/               Supabase client, generated DB types, auth session hook

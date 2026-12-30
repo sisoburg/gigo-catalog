@@ -1,11 +1,26 @@
 .wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  --slide-h: min(66svh, 100vw);
+  --slide-w: calc(var(--slide-h) * 0.8);
 }
 
 .viewport {
   position: relative;
+  overflow: hidden;
+}
+
+/* The piece's name, wall-sized, passing behind the photos. */
+.backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-heading);
+  font-size: clamp(6rem, 15vw, 14rem);
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .arrowLeft,
@@ -17,46 +32,40 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  color: var(--color-fg);
-  background: rgba(247, 244, 239, 0.8);
-  box-shadow: 0 0 0 1px var(--color-line);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  opacity: 0.9;
-  transition: opacity 0.25s ease;
-}
-
-.arrowLeft svg,
-.arrowRight svg {
-  width: 12px;
-  height: auto;
-}
-
-.arrowLeft:hover,
-.arrowRight:hover {
-  opacity: 1;
+  width: 3.5rem;
+  height: 3rem;
+  padding: 0;
+  font-size: 1.2rem;
+  color: var(--ink);
+  background: var(--color-bg);
+  border: var(--image-stroke);
 }
 
 .arrowLeft {
-  left: var(--space-2);
+  left: var(--edge);
 }
 
 .arrowRight {
-  right: var(--space-2);
+  right: var(--edge);
+}
+
+.arrowLeft:focus-visible,
+.arrowRight:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .track {
+  position: relative;
   display: flex;
+  gap: clamp(1rem, 12vw, 12rem);
+  padding-inline: calc(50% - var(--slide-w) / 2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  /* Allow native touch panning on this axis — "pan-y" was blocking the
-     browser from ever treating a touch drag as horizontal scroll, so swipe
-     only worked via mouse drag or the arrow buttons. */
-  touch-action: pan-x;
+  /* Horizontal swipes move the photos, vertical ones the page. */
+  touch-action: pan-x pan-y;
   outline: none;
   cursor: grab;
 }
@@ -69,68 +78,59 @@
   display: none;
 }
 
+.track:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -4px;
+}
+
 .slide {
-  flex: 0 0 100%;
+  flex: 0 0 var(--slide-w);
+  height: var(--slide-h);
   scroll-snap-align: center;
-  aspect-ratio: 4 / 5;
   overflow: hidden;
   border: var(--image-stroke);
   background: var(--color-bg-raised);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .media {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
   user-select: none;
   -webkit-user-drag: none;
   cursor: zoom-in;
 }
 
-.thumbs {
+.dots {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-inline: var(--space-4);
+  margin-top: 0.5rem;
 }
 
-.thumb {
-  flex: 0 0 auto;
-  width: 3.25rem;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1.5px solid transparent;
-  opacity: 0.55;
-  transition: opacity 0.25s var(--ease-signature), border-color 0.25s var(--ease-signature);
+.dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.75rem;
+  padding: 0;
 }
 
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.dot::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  transition: scale 0.3s var(--ease-signature);
 }
 
-.thumb:hover {
-  opacity: 0.85;
+.dotActive::before {
+  scale: 2.4;
 }
 
-.thumbActive {
-  opacity: 1;
-  border-color: var(--color-fg);
-}
-
-@media (min-width: 640px) {
-  .thumb {
-    width: 3.75rem;
+@media (max-width: 759px) {
+  .arrowLeft,
+  .arrowRight {
+    display: none;
   }
-}
-
-.track:focus-visible {
-  outline: 2px solid var(--color-fg);
-  outline-offset: -4px;
 }
