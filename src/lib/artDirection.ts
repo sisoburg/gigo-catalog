@@ -38,5 +38,5 @@ export const CATEGORY_ART: Record<CategoryId, { cover: string; hover: string }> 
   rings: { cover: '8192f2da-e17e-4db8-b189-babe96db22ce', hover: 'fbdb3699-5926-4d2a-8d45-2ea65c42f988' },
   necklaces: { cover: 'ad4cfa07-19a6-478a-8937-390d1c3af4ae', hover: 'cf4a5b24-ea9f-48f5-8039-3b773632bac1' },
   earrings: { cover: 'f9074bbc-81ba-44e7-88c5-1ac99081d044', hover: '8adccddd-ea78-4c12-af92-47b6125c072a' },
-  fine: { cover: 'f9c4b1c7-85c1-4f74-b728-6207b9056452', hover: 'd13c876d-a933-4cb3-a98c-6677e0ca01fe' },
+  fine: { cover: '09918ec1-d9e2-4691-a322-49287a563f4e', hover: 'caf6924b-c835-4019-b0e4-53559a56e7df' },
 }
