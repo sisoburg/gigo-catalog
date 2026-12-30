@@ -18,7 +18,6 @@
   aspect-ratio: 4 / 5;
   padding: 0;
   overflow: hidden;
-  border: var(--image-stroke);
   background: var(--color-bg-raised);
   cursor: zoom-in;
 }

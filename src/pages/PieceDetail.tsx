@@ -132,7 +132,7 @@ export function PieceDetail() {
   return (
     <main id="main" tabIndex={-1} className={styles.main}>
       <div className={overlayVisible ? `${styles.galleryWrap} ${styles.galleryHidden}` : styles.galleryWrap}>
-        <Gallery items={piece.gallery} backdrop={piece.name[locale]} firstImageRef={heroImgRef} />
+        <Gallery items={piece.gallery} firstImageRef={heroImgRef} />
       </div>
       <div ref={infoRef} className={styles.info}>
         <h1 className={styles.name}>{piece.name[locale]}</h1>

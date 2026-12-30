@@ -55,7 +55,6 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 50%;
   color: var(--color-fg);
   background: color-mix(in srgb, var(--color-bg) 85%, transparent);
   box-shadow: 0 0 0 1px var(--color-line);
@@ -67,7 +66,6 @@
   left: 50%;
   translate: -50% 0;
   padding: 0.35rem 0.9rem;
-  border-radius: 999px;
   font-family: var(--font-body);
   font-size: 0.75rem;
   color: var(--color-fg-muted);

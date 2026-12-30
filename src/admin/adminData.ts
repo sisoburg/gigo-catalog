@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { publicUrl } from '../data/mapRows'
+import type { CategoryCovers } from '../lib/artDirection'
 import type { Tables, TablesInsert } from '../lib/database.types'
 
 export type PieceRow = Tables<'pieces'>
@@ -176,6 +177,26 @@ export async function updateWornItem(id: string, patch: { is_visible?: boolean }
 
 export async function reorderWornItems(orderedIds: string[]): Promise<void> {
   await Promise.all(orderedIds.map((id, index) => supabase.from('worn_items').update({ sort_order: index }).eq('id', id)))
+}
+
+// --- Main photo of each category on the home page ---
+
+export async function fetchPhotosForPieces(pieceIds: string[]): Promise<MediaRow[]> {
+  if (pieceIds.length === 0) return []
+  const { data, error } = await supabase.from('media').select('*').in('piece_id', pieceIds).eq('kind', 'photo').order('sort_order')
+  if (error) throw error
+  return data
+}
+
+export async function fetchCategoryCovers(): Promise<CategoryCovers> {
+  const { data, error } = await supabase.from('site_settings').select('*').eq('id', true).single()
+  if (error) throw error
+  return (data.category_covers ?? {}) as CategoryCovers
+}
+
+export async function saveCategoryCovers(covers: CategoryCovers): Promise<void> {
+  const { error } = await supabase.from('site_settings').update({ category_covers: covers }).eq('id', true)
+  if (error) throw error
 }
 
 // --- Homepage hero candidates ---

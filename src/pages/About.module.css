@@ -21,7 +21,6 @@
 
 .frame {
   overflow: hidden;
-  border: var(--image-stroke);
   background: var(--color-bg-raised);
 }
 
@@ -52,14 +51,13 @@
   text-transform: uppercase;
 }
 
-.ayala {
-  grid-column: 1 / 11;
+.ayala,
+.noam {
+  grid-column: span 6;
 }
 .text {
   grid-column: 1 / -1;
-}
-.noam {
-  grid-column: 6 / -1;
+  order: 1;
 }
 
 .text p {
@@ -112,23 +110,15 @@
     margin-top: var(--space-6);
   }
 
-  .ayala {
-    grid-column: 1 / 6;
-  }
-
-  .text {
-    grid-column: 7 / 13;
-    align-self: start;
-  }
-
+  .ayala,
   .noam {
-    grid-column: 10 / 13;
-    grid-row: 1;
+    grid-column: span 4;
   }
 
   .text {
-    grid-row: 1;
-    grid-column: 6 / 10;
+    grid-column: span 4;
+    order: 0;
+    align-self: start;
     padding-inline: 1.5rem;
   }
 

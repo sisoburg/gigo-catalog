@@ -7,6 +7,7 @@ import { AdminLayout } from './AdminLayout'
 import { PieceList } from './PieceList'
 import { PieceEdit } from './PieceEdit'
 import { HeroSettings } from './HeroSettings'
+import { CategorySettings } from './CategorySettings'
 import { WornSettings } from './WornSettings'
 import { CustomGallerySettings } from './CustomGallerySettings'
 import { Analytics } from './Analytics'
@@ -52,6 +53,7 @@ export function AdminApp() {
             <Route path="piece/new" element={<PieceEdit />} />
             <Route path="piece/:id" element={<PieceEdit />} />
             <Route path="hero" element={<HeroSettings />} />
+            <Route path="categories" element={<CategorySettings />} />
             <Route path="worn" element={<WornSettings />} />
             <Route path="custom" element={<CustomGallerySettings />} />
             <Route path="analytics" element={<Analytics />} />

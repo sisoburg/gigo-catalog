@@ -8,21 +8,6 @@
   overflow: hidden;
 }
 
-/* The piece's name, wall-sized, passing behind the photos. */
-.backdrop {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  font-family: var(--font-heading);
-  font-size: clamp(6rem, 15vw, 14rem);
-  font-weight: 300;
-  line-height: 1;
-  white-space: nowrap;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
 .arrowLeft,
 .arrowRight {
   position: absolute;
@@ -38,7 +23,6 @@
   font-size: 1.2rem;
   color: var(--ink);
   background: var(--color-bg);
-  border: var(--image-stroke);
 }
 
 .arrowLeft {
@@ -59,7 +43,7 @@
 .track {
   position: relative;
   display: flex;
-  gap: clamp(1rem, 12vw, 12rem);
+  gap: clamp(0.5rem, 2vw, 2rem);
   padding-inline: calc(50% - var(--slide-w) / 2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -88,7 +72,6 @@
   height: var(--slide-h);
   scroll-snap-align: center;
   overflow: hidden;
-  border: var(--image-stroke);
   background: var(--color-bg-raised);
 }
 

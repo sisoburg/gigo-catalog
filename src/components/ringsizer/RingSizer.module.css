@@ -5,12 +5,10 @@
   min-height: 3rem;
   margin-top: var(--space-3);
   padding-inline: 1.25rem;
-  background: transparent;
-  border: 1px solid var(--color-fg);
-  border-radius: 999px;
+  background: var(--color-bg-raised);
   font-family: var(--font-heading);
   font-size: 0.95rem;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--color-fg);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -111,7 +109,7 @@
 
 .title {
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 300;
   font-size: 1.5rem;
   margin-bottom: var(--space-3);
 }
@@ -145,7 +143,7 @@
 .step {
   margin-top: var(--space-2);
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 300;
   font-size: 1rem;
 }
 
@@ -190,7 +188,7 @@
   background: var(--color-bg-raised);
   font-size: 0.8rem;
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 300;
   color: var(--color-brand-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -277,10 +275,9 @@
   min-height: 2.75rem;
   margin-top: var(--space-3);
   padding-inline: 1.25rem;
-  border-radius: 999px;
   font-size: 0.9rem;
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 300;
   color: var(--color-on-brand);
   background: var(--color-brand);
 }

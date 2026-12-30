@@ -1,10 +1,9 @@
 .main {
   width: 100%;
   outline: none;
-  text-align: center;
 }
 
-/* --- Opening: sage, with a monogram drawing itself --- */
+/* --- Opening, with a monogram drawing itself --- */
 .heroInner {
   display: grid;
   gap: var(--space-5);
@@ -21,11 +20,11 @@
 
 .title {
   font-family: var(--font-heading);
-  font-size: clamp(4.5rem, 17vw, 17rem);
+  font-size: clamp(4.2rem, 13vw, 13rem);
   font-weight: 300;
-  line-height: 0.85;
-  letter-spacing: var(--tight);
+  line-height: 0.9;
   text-transform: uppercase;
+  letter-spacing: var(--tight);
   margin-inline-start: -0.05em;
 }
 
@@ -41,6 +40,7 @@
 }
 
 .chapters {
+  text-transform: uppercase;
   display: flex;
   flex-wrap: wrap;
   gap: 0 2.5rem;
@@ -51,12 +51,12 @@
 }
 
 .chapters button {
+  text-transform: inherit;
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
   min-height: 2.75rem;
   padding: 0;
-  text-transform: uppercase;
 }
 
 .main :focus-visible {
@@ -68,184 +68,148 @@
   height: clamp(9rem, 24vw, 20rem);
 }
 
-/* --- One ground per piece --- */
+/* --- One spread per piece: the words on one side, examples on the other --- */
 .piece {
-  padding-block: var(--space-6);
-}
-
-.inner {
-  max-width: 1100px;
-  margin-inline: auto;
-  padding-inline: var(--space-4);
+  display: grid;
+  gap: 2rem var(--gutter);
+  padding: var(--space-6) var(--edge);
 }
 
 .name {
   font-family: var(--font-heading);
-  font-size: clamp(3rem, 10vw, 5.5rem);
+  font-size: clamp(2.8rem, 5.6vw, 5.5rem);
   font-weight: 300;
-  line-height: 1;
+  line-height: 0.98;
   letter-spacing: var(--tight);
   text-transform: uppercase;
   text-wrap: balance;
 }
 
 .tagline {
-  margin-top: var(--space-3);
-  font-family: var(--font-heading);
-  font-size: clamp(1.4rem, 4.5vw, 2.1rem);
-  font-weight: 300;
-  line-height: 1.25;
+  max-width: 26rem;
+  margin-top: 0.75rem;
+  font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+  line-height: 1.3;
   text-wrap: balance;
 }
 
-.intro .text {
-  margin-top: var(--space-3);
-}
-
-.text {
-  max-width: 34rem;
-  margin-inline: auto;
-  color: var(--color-fg-muted);
-  font-size: 1.05rem;
-  text-wrap: balance;
-}
-
-.way {
-  padding-top: var(--space-6);
-}
-
-.wayName {
-  margin-bottom: var(--space-2);
-  font-family: var(--font-heading);
-  font-size: clamp(1.7rem, 5vw, 2.4rem);
-  font-weight: 300;
-  line-height: 1.15;
-  letter-spacing: var(--tight);
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.letters {
+.steps {
   display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
+  gap: 0.4rem;
+  max-width: 28rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
 
-.figure {
+.steps li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+}
+
+.examples {
+  display: grid;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.examples figure {
   margin: 0;
 }
 
-.figure figcaption {
-  margin-top: var(--space-2);
-  color: var(--color-grey);
-  font-size: 1rem;
+.examples figcaption {
+  margin-top: 0.6rem;
+}
+
+.letters,
+.pair,
+.journey {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  align-items: end;
 }
 
 .wide,
-.photo {
+.photo,
+.fill {
   display: block;
   width: 100%;
   height: auto;
   object-fit: cover;
-  border: var(--image-stroke);
+}
+
+.wide {
+  aspect-ratio: 4 / 3;
 }
 
 .photo {
   aspect-ratio: 4 / 5;
 }
 
-.journey {
-  list-style: none;
-  display: grid;
-  gap: var(--space-4);
-  max-width: 420px;
-  margin: var(--space-4) auto 0;
-  padding: 0;
+.fill {
+  height: 100%;
+  min-height: 16rem;
 }
 
-.pair {
-  list-style: none;
-  display: grid;
-  gap: var(--space-4);
-  max-width: 420px;
-  margin: var(--space-4) auto 0;
-  padding: 0;
+.letters {
+  align-items: stretch;
+}
+
+/* The metal buttons hang under the model, so line up the tops. */
+.journey {
+  align-items: start;
+}
+
+/* On a phone the 3D model needs the full width to be turned. */
+.model {
+  --stage-ratio: 4 / 3;
+  grid-column: 1 / -1;
+  order: 1;
 }
 
 .single {
-  max-width: 420px;
-  margin: var(--space-4) auto 0;
-}
-
-@media (min-width: 760px) {
-  .letters {
-    grid-template-columns: 2fr 3fr;
-    align-items: start;
-  }
-
-  .letters > :first-child {
-    height: 100%;
-  }
-
-  .pair {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    max-width: none;
-  }
-
-  .journey {
-    grid-template-columns: repeat(3, 1fr);
-    align-items: start;
-    max-width: none;
-  }
-}
-
-/* The starting point sits a little askew, like a note on the table; the
-   finished piece sits straight. */
-.pair li:first-child figure {
-  rotate: -2deg;
-}
-
-:global([dir='rtl']) .pair li:first-child figure {
-  rotate: 2deg;
-}
-
-/* A second, quieter way out, under the closing call to action. */
-.home {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  width: fit-content;
-  min-height: 2.75rem;
-  margin: var(--space-4) auto 0;
-  font-family: var(--font-heading);
-  font-size: var(--text-label);
-  font-weight: 300;
-  letter-spacing: var(--tight);
-  text-transform: uppercase;
-}
-
-.closing {
-  padding: var(--space-6) var(--space-4) var(--space-6);
-}
-
-.closingTitle {
-  font-family: var(--font-heading);
-  font-size: clamp(2.4rem, 8vw, 4.5rem);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: var(--tight);
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.cta {
-  margin-top: var(--space-4);
+  --stage-ratio: 1;
 }
 
 @media (min-width: 860px) {
   .heroInner {
     grid-template-columns: 1fr auto;
     align-items: end;
+  }
+
+  .piece {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    column-gap: 5vw;
+  }
+
+  .flipped {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .flipped .intro {
+    order: 1;
+  }
+
+  .journey {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .model {
+    --stage-ratio: 4 / 5;
+    grid-column: auto;
+    order: 0;
+  }
+
+  .single {
+    width: min(100%, 32rem);
+    margin-inline: auto;
   }
 }

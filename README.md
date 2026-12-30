@@ -27,14 +27,13 @@ Opens at `http://localhost:5173/gigo-catalog/`.
 
 ## Design
 
-- **Three papers** (`src/styles/tokens.css`): royal blue (home, footer), sage
-  (custom), beige (shop, piece pages, about). `src/lib/field.ts` maps routes to
-  papers; a section can switch with `data-field="blue|sage|beige"`.
-- **Type:** Jost + Newsreader; in Hebrew, Heebo + Frank Ruhl Libre.
-- **Which photo goes where** (`src/lib/artDirection.ts`): each piece's simple
-  cover, the bold photo it turns into on hover, and the home page frames. It
-  overrides the cover set in `/admin`; pieces not listed use the `/admin` cover
-  and the next photo in their gallery.
+- **One solid colour per page** (`src/styles/tokens.css`): royal blue (home,
+  menu, footer), sage (shop, piece pages), blush (custom, about).
+  `src/lib/field.ts` maps routes to colours.
+- **Type:** Jost + Newsreader; in Hebrew, IBM Plex Sans Hebrew Light.
+- **Photos on the site:** piece covers, the home hero and each category's main
+  photo come from `/admin`. `src/lib/artDirection.ts` holds the hover photos,
+  the opening portrait and the default category photos.
 
 ## Logging into admin
 

@@ -36,8 +36,8 @@ body {
 
 /* The piece page's pinned contact bar (PieceContactBar) covers the bottom
    ~64px: keep the end of the page scrollable out from under it. */
-body.has-contact-bar {
-  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+body.has-contact-bar footer {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
 img,
@@ -62,7 +62,7 @@ button {
 
 ::selection {
   background: var(--ink);
-  color: var(--beige);
+  color: var(--blush);
 }
 
 h1,

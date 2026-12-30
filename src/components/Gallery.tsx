@@ -7,8 +7,6 @@ import styles from './Gallery.module.css'
 
 interface GalleryProps {
   items: PieceMedia[]
-  /** Set huge behind the photos. Decoration: the page has its own heading. */
-  backdrop?: string
   /** The first slide's <img> is the morph target for the carousel->detail transition. */
   firstImageRef?: React.Ref<HTMLImageElement>
 }
@@ -21,7 +19,7 @@ interface TrackItem {
   realIndex: number
 }
 
-export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
+export function Gallery({ items, firstImageRef }: GalleryProps) {
   const { locale, dir } = useLanguage()
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -84,7 +82,9 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
       if (!track) return
       const clamped = Math.max(0, Math.min(trackItems.length - 1, index))
       const item = track.children[clamped] as HTMLElement | undefined
-      item?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+      if (!item) return
+      // Not scrollIntoView: that could also move the page.
+      track.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - track.clientWidth / 2, behavior: instant ? 'instant' : 'smooth' })
     },
     [trackItems.length],
   )
@@ -156,26 +156,29 @@ export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
       frame = requestAnimationFrame(update)
     }
 
+    // Slides change width with the window: stay on the photo being looked at.
+    let width = track.clientWidth
+    const resizeObserver = new ResizeObserver(() => {
+      if (track.clientWidth === width) return
+      width = track.clientWidth
+      goToIndex(domIndexRef.current, true)
+    })
+    resizeObserver.observe(track)
+
     update()
     track.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
 
     return () => {
       if (frame) cancelAnimationFrame(frame)
       if (settleTimer) window.clearTimeout(settleTimer)
       track.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      resizeObserver.disconnect()
     }
   }, [trackItems, goToIndex])
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.viewport}>
-        {backdrop && (
-          <span className={styles.backdrop} aria-hidden="true">
-            {backdrop}
-          </span>
-        )}
         {items.length > 1 && (
           <button
             type="button"

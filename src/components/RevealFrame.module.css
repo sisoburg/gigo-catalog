@@ -2,7 +2,6 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: var(--image-stroke);
   background: var(--color-bg-raised);
 }
 
@@ -12,21 +11,32 @@
   object-fit: cover;
 }
 
-/* The bold photo comes up like a blind being raised. */
 .second {
   position: absolute;
   inset: 0;
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 0.55s var(--ease-signature);
 }
 
-.on .second,
-:is(a, button):focus-visible .second {
-  clip-path: inset(0);
-}
-
+/* With a mouse the bold photo comes up like a blind being raised. */
 @media (hover: hover) {
-  :is(a, button):hover .second {
+  .second {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.55s var(--ease-signature);
+  }
+
+  :is(a, button):is(:hover, :focus-visible) .ready .second {
     clip-path: inset(0);
+  }
+}
+
+/* On touch it dissolves in slowly, after a beat on the first photo. */
+@media (hover: none) {
+  .second {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .ready.on .second {
+    opacity: 1;
+    transition: opacity 0.9s ease 0.5s;
   }
 }

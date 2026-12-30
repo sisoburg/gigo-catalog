@@ -22,7 +22,7 @@ import styles from './Home.module.css'
 export function Home() {
   const { locale } = useLanguage()
   const he = locale === 'he'
-  const { pieces, hero, loading, error } = useCatalog()
+  const { pieces, hero, categoryCovers, loading, error } = useCatalog()
   const customPhotos = useCustomGallery()
   const ref = useFrameReveal<HTMLElement>([loading, customPhotos.length > 0])
 
@@ -32,12 +32,15 @@ export function Home() {
     return byId
   }, [pieces])
 
-  const lead = photos.get(HOME_LEAD) ?? pieces[0]?.hover ?? pieces[0]?.cover
+  const lead = photos.get(HOME_LEAD) ?? pieces[0]?.cover
   const categories = CATEGORIES.flatMap((c) => {
     const first = pieces.find((p) => p.category === c.id)
     if (!first) return []
     const art = CATEGORY_ART[c.id]
-    return [{ ...c, cover: photos.get(art.cover) ?? first.hover ?? first.cover, hover: photos.get(art.hover) ?? first.cover }]
+    const cover = photos.get(categoryCovers[c.id] ?? '') ?? photos.get(art.cover) ?? first.hover ?? first.cover
+    // The photo behind it must be a different one.
+    const hover = [photos.get(art.hover), photos.get(art.cover), first.cover, first.hover].find((p) => p && p.id !== cover.id)
+    return [{ ...c, cover, hover }]
   })
   const customPhoto = customPhotos[customPhotos.length - 1]?.large ?? customFallback
 
@@ -88,7 +91,7 @@ export function Home() {
         </>
       )}
 
-      <section id="custom" data-field="sage" className={styles.custom}>
+      <section id="custom" className={styles.custom}>
         <Link to="/custom/" className={styles.customLink}>
           <h2 className={styles.big}>
             {he ? 'בהתאמה אישית' : 'Custom'} <Arrow />
@@ -102,17 +105,17 @@ export function Home() {
         </Link>
       </section>
 
-      <section id="about" data-field="beige" className={styles.about}>
+      <section id="about" className={styles.about}>
         <Link to="/about/" className={styles.aboutLink}>
-          <div className={`${styles.frame} ${styles.aboutLarge}`} data-frame>
-            <img src={ayalaPhoto} alt={he ? 'איילה' : 'Ayala'} width={800} height={1000} loading="lazy" />
-          </div>
-          <div className={`${styles.frame} ${styles.aboutSmall}`} data-frame>
-            <img src={noamPhoto} alt={he ? 'נועם' : 'Noam'} width={800} height={1000} loading="lazy" />
-          </div>
           <h2 className={styles.big}>
             {he ? 'אודות' : 'About'} <Arrow />
           </h2>
+          <div className={`${styles.frame} ${styles.person}`} data-frame>
+            <img src={ayalaPhoto} alt={he ? 'איילה' : 'Ayala'} width={800} height={1000} loading="lazy" />
+          </div>
+          <div className={`${styles.frame} ${styles.person}`} data-frame>
+            <img src={noamPhoto} alt={he ? 'נועם' : 'Noam'} width={800} height={1000} loading="lazy" />
+          </div>
         </Link>
       </section>
     </main>
