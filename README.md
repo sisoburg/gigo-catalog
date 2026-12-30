@@ -31,9 +31,9 @@ Opens at `http://localhost:5173/gigo-catalog/`.
   menu, footer), sage (shop, piece pages), blush (custom, about).
   `src/lib/field.ts` maps routes to colours.
 - **Type:** Jost + Newsreader; in Hebrew, IBM Plex Sans Hebrew Light.
-- **Photos on the site:** piece covers and the home hero come from `/admin`.
-  `src/lib/artDirection.ts` only holds hover photos and the home category
-  photos.
+- **Photos on the site:** piece covers, the home hero and each category's main
+  photo come from `/admin`. `src/lib/artDirection.ts` holds the hover photos,
+  the opening portrait and the default category photos.
 
 ## Logging into admin
 

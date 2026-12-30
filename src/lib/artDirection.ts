@@ -32,8 +32,12 @@ export const PIECE_HOVER: Record<string, string[]> = {
  *  set in /admin. */
 export const HOME_LEAD = '7f9a9c3e-eede-4544-b7ff-86f86bb3ca81'
 
-/** Home page category photos: the resting one, and the one behind it. A deleted
- *  photo falls back to the category's first piece. */
+/** Main photo per category (media ids), as chosen in /admin (Categories). */
+export type CategoryCovers = Partial<Record<CategoryId, string>>
+
+/** Home page category photos: the resting one, until another is chosen in
+ *  /admin, and the one behind it. A deleted photo falls back to the category's
+ *  first piece. */
 export const CATEGORY_ART: Record<CategoryId, { cover: string; hover: string }> = {
   rings: { cover: '8192f2da-e17e-4db8-b189-babe96db22ce', hover: 'fbdb3699-5926-4d2a-8d45-2ea65c42f988' },
   necklaces: { cover: 'ad4cfa07-19a6-478a-8937-390d1c3af4ae', hover: 'cf4a5b24-ea9f-48f5-8039-3b773632bac1' },

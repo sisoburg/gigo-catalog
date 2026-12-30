@@ -308,6 +308,24 @@
   border-color: var(--a-accent);
   border-width: 2px;
 }
+.mediaItem.pickItem {
+  aspect-ratio: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.mediaItem.pickItem.active {
+  outline: 3px solid var(--a-accent);
+  outline-offset: 1px;
+}
+.mediaItem.pickItem:focus-visible {
+  outline: 3px solid var(--a-fg, #000);
+  outline-offset: 3px;
+}
+.mediaItem.pickItem .coverBadge {
+  position: absolute;
+  top: 0.3rem;
+  inset-inline-start: 0.3rem;
+}
 .mediaItem.dragging {
   opacity: 0.5;
 }
@@ -558,4 +576,15 @@
 .anaTable th {
   color: var(--a-muted);
   font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .adminTopbar,
+  .adminTopbar nav {
+    flex-wrap: wrap;
+  }
+  .adminTopbar {
+    height: auto;
+    row-gap: 0.4rem;
+  }
 }

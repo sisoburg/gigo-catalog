@@ -22,7 +22,7 @@ import styles from './Home.module.css'
 export function Home() {
   const { locale } = useLanguage()
   const he = locale === 'he'
-  const { pieces, hero, loading, error } = useCatalog()
+  const { pieces, hero, categoryCovers, loading, error } = useCatalog()
   const customPhotos = useCustomGallery()
   const ref = useFrameReveal<HTMLElement>([loading, customPhotos.length > 0])
 
@@ -37,7 +37,10 @@ export function Home() {
     const first = pieces.find((p) => p.category === c.id)
     if (!first) return []
     const art = CATEGORY_ART[c.id]
-    return [{ ...c, cover: photos.get(art.cover) ?? first.hover ?? first.cover, hover: photos.get(art.hover) ?? first.cover }]
+    const cover = photos.get(categoryCovers[c.id] ?? '') ?? photos.get(art.cover) ?? first.hover ?? first.cover
+    // The photo behind it must be a different one.
+    const hover = [photos.get(art.hover), photos.get(art.cover), first.cover, first.hover].find((p) => p && p.id !== cover.id)
+    return [{ ...c, cover, hover }]
   })
   const customPhoto = customPhotos[customPhotos.length - 1]?.large ?? customFallback
 

@@ -317,6 +317,7 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          category_covers: Json
           hero_kind: string
           hero_path_image: string | null
           hero_path_poster: string | null
@@ -325,6 +326,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          category_covers?: Json
           hero_kind?: string
           hero_path_image?: string | null
           hero_path_poster?: string | null
@@ -333,6 +335,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category_covers?: Json
           hero_kind?: string
           hero_path_image?: string | null
           hero_path_poster?: string | null

@@ -1,11 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { mapPieceRows, mapHeroRow } from './mapRows'
+import type { CategoryCovers } from '../lib/artDirection'
 import type { Piece, HeroMedia } from './types'
 
 interface CatalogContextValue {
   pieces: Piece[]
   hero: HeroMedia | null
+  /** Category photos chosen in /admin. */
+  categoryCovers: CategoryCovers
   loading: boolean
   error: string | null
 }
@@ -16,6 +19,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<CatalogContextValue>({
     pieces: [],
     hero: null,
+    categoryCovers: {},
     loading: true,
     error: null,
   })
@@ -34,13 +38,15 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
       const firstError = piecesRes.error || mediaRes.error || settingsRes.error
       if (firstError) {
-        setState({ pieces: [], hero: null, loading: false, error: firstError.message })
+        setState({ pieces: [], hero: null, categoryCovers: {}, loading: false, error: firstError.message })
         return
       }
 
       const pieces = mapPieceRows(piecesRes.data ?? [], mediaRes.data ?? [])
       const hero = mapHeroRow(settingsRes.data ?? null)
-      setState({ pieces, hero, loading: false, error: null })
+      // Empty too when the database doesn't have the column yet.
+      const categoryCovers = (settingsRes.data?.category_covers ?? {}) as CategoryCovers
+      setState({ pieces, hero, categoryCovers, loading: false, error: null })
     }
 
     load()
