@@ -27,6 +27,8 @@ const BY_SLUG: Record<string, CategoryId> = {
   'ball-hoop-earrings': 'earrings',
 }
 
+export const categoryPath = (id: CategoryId) => `/shop/${id}/`
+
 export function categoryOf(slug: string, saved?: string | null): CategoryId | undefined {
   // Bracelets share the necklaces row; pieces saved before that still say so.
   const id = saved === 'bracelets' ? 'necklaces' : saved

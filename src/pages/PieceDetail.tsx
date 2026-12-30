@@ -11,21 +11,21 @@ import { Gallery } from '../components/Gallery'
 import { PieceRow } from '../components/PieceRow'
 import { PieceContactBar } from '../components/PieceContactBar'
 import { RingSizer } from '../components/ringsizer/RingSizer'
+import { Arrow } from '../components/Arrow'
+import { CATEGORIES, categoryPath } from '../lib/categories'
 import type { Piece } from '../data/types'
 import styles from './PieceDetail.module.css'
 
 const RELATED_COUNT = 4
 
-/** Next pieces in catalog order after the current one, wrapping around —
- *  a simple, deterministic "up next" without needing a category/tag field. */
+/** Next pieces after the current one, wrapping around: its own category first,
+ *  then the rest of the catalog. */
 function pickRelated(pieces: Piece[], current: Piece): Piece[] {
   const index = pieces.findIndex((p) => p.slug === current.slug)
   if (index === -1) return []
-  const related: Piece[] = []
-  for (let i = 1; i < pieces.length && related.length < RELATED_COUNT; i++) {
-    related.push(pieces[(index + i) % pieces.length])
-  }
-  return related
+  const others = [...pieces.slice(index + 1), ...pieces.slice(0, index)]
+  const same = others.filter((p) => p.category === current.category)
+  return [...same, ...others.filter((p) => !same.includes(p))].slice(0, RELATED_COUNT)
 }
 
 export function PieceDetail() {
@@ -103,8 +103,8 @@ export function PieceDetail() {
     return (
       <main id="main" tabIndex={-1} className={styles.main}>
         <p>{locale === 'he' ? 'שגיאה בטעינת הפריט. נסו לרענן.' : 'Something went wrong loading this piece. Try refreshing.'}</p>
-        <Link to="/" className={styles.back}>
-          {locale === 'he' ? '← חזרה לקולקציה' : '← Back to collection'}
+        <Link to="/shop/" className={styles.back}>
+          <Arrow back /> {locale === 'he' ? 'לכל התכשיטים' : 'All pieces'}
         </Link>
       </main>
     )
@@ -114,13 +114,14 @@ export function PieceDetail() {
     return (
       <main id="main" tabIndex={-1} className={styles.main}>
         <p>{locale === 'he' ? 'הפריט לא נמצא' : 'Piece not found'}</p>
-        <Link to="/" className={styles.back}>
-          {locale === 'he' ? '← חזרה לקולקציה' : '← Back to collection'}
+        <Link to="/shop/" className={styles.back}>
+          <Arrow back /> {locale === 'he' ? 'לכל התכשיטים' : 'All pieces'}
         </Link>
       </main>
     )
   }
 
+  const category = CATEGORIES.find((c) => c.id === piece.category)
   const relatedPieces = pickRelated(pieces, piece)
   const recentSlugs = getRecentlyViewed(piece.slug)
   const recentPieces = recentSlugs
@@ -130,23 +131,25 @@ export function PieceDetail() {
 
   return (
     <main id="main" tabIndex={-1} className={styles.main}>
-      <Link to="/" className={styles.back}>
-        {locale === 'he' ? '← חזרה לקולקציה' : '← Back to collection'}
-      </Link>
       <div className={overlayVisible ? `${styles.galleryWrap} ${styles.galleryHidden}` : styles.galleryWrap}>
-        <Gallery items={piece.gallery} firstImageRef={heroImgRef} />
+        <Gallery items={piece.gallery} backdrop={piece.name[locale]} firstImageRef={heroImgRef} />
       </div>
       <div ref={infoRef} className={styles.info}>
         <h1 className={styles.name}>{piece.name[locale]}</h1>
-        <p className={styles.materials}>{piece.materials[locale]}</p>
         <p className={styles.price}>{formatPrice(piece.price, locale)}</p>
-        {piece.goldAvailable && piece.price !== undefined && (
-          <p className={styles.priceNote}>
-            {locale === 'he' ? 'המחיר לכסף בלבד. זהב בהזמנה, והמחיר נקבע לפי ההזמנה.' : 'Price is for silver only. Gold is made to order and priced per order.'}
-          </p>
-        )}
-        {piece.category === 'rings' && <RingSizer piece={piece} />}
-        {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
+        <Link to={category ? categoryPath(category.id) : '/shop/'} className={styles.back}>
+          <Arrow back /> {category ? category[locale] : locale === 'he' ? 'לכל התכשיטים' : 'All pieces'}
+        </Link>
+        <div className={styles.details}>
+          {piece.description[locale].trim() && <p className={styles.description}>{piece.description[locale]}</p>}
+          <p className={styles.materials}>{piece.materials[locale]}</p>
+          {piece.goldAvailable && piece.price !== undefined && (
+            <p className={styles.priceNote}>
+              {locale === 'he' ? 'המחיר לכסף בלבד. זהב בהזמנה, והמחיר נקבע לפי ההזמנה.' : 'Price is for silver only. Gold is made to order and priced per order.'}
+            </p>
+          )}
+          {piece.category === 'rings' && <RingSizer piece={piece} />}
+        </div>
       </div>
       <PieceRow title={locale === 'he' ? 'תכשיטים דומים' : 'Similar jewels'} pieces={relatedPieces} />
       <PieceRow title={locale === 'he' ? 'נצפו לאחרונה' : 'Previously viewed'} pieces={recentPieces} />

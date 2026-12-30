@@ -1,77 +1,120 @@
 import { useMemo } from 'react'
-import { Hero } from '../components/Hero'
-import { PieceRows } from '../components/PieceRows'
-import { WornLayers } from '../components/worn/WornLayers'
-import { CustomGallery } from '../components/CustomGallery'
-// The 3D jewel dial is switched off for now (kept in components/worn/WornCustom + JewelDial3D):
-// import { WornCustom } from '../components/worn/WornCustom'
+import { Link } from 'react-router-dom'
+import { Arrow } from '../components/Arrow'
+import { LoopVideo } from '../components/LoopVideo'
+import { RevealFrame } from '../components/RevealFrame'
+import { Wordmark } from '../components/Wordmark'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useCatalog } from '../data/CatalogContext'
-import { useFilmstripItems } from '../data/useFilmstripItems'
-import { useScrollReveal } from '../hooks/useScrollReveal'
-import { SectionTitle } from '../components/SectionTitle'
-import type { Piece, PieceMedia } from '../data/types'
+import { useCustomGallery } from '../data/useCustomGallery'
+import { useFrameReveal } from '../hooks/useFrameReveal'
+import { CATEGORIES, categoryPath } from '../lib/categories'
+import { CATEGORY_ART, HOME_LEAD } from '../lib/artDirection'
+import type { PhotoMedia } from '../data/types'
+import customFallback from '../assets/custom/liza-violin.jpg'
+import drawing from '../assets/custom/aryeh-drawing.jpg'
+import noamPhoto from '../assets/about/noam.jpg'
+import ayalaPhoto from '../assets/about/ayala.jpg'
 import styles from './Home.module.css'
 
-/** Fallback when nothing is curated in /admin/worn: one fresh shot per piece,
- *  preferring photos beyond the cover and the carousel's hover-preview shot. */
-function buildAutoLayerMedia(pieces: Piece[]): PieceMedia[] {
-  const media: PieceMedia[] = []
-  for (const piece of pieces) {
-    const fresh = piece.gallery.slice(2)
-    const pool = fresh.length > 0 ? fresh : piece.gallery
-    const pick = pool.find((m) => m.kind === 'video') ?? pool[0]
-    if (pick) media.push(pick)
-  }
-  return media
-}
-
+/** Almost no words: the wordmark, a few bold photos, and a way into each
+ *  category. Explanations live on the pages behind the arrows. */
 export function Home() {
   const { locale } = useLanguage()
+  const he = locale === 'he'
   const { pieces, hero, loading, error } = useCatalog()
-  const { items: curatedFilmstripItems } = useFilmstripItems()
-  const headingRef = useScrollReveal<HTMLDivElement>()
-  const layerMedia = useMemo(() => {
-    if (curatedFilmstripItems && curatedFilmstripItems.length > 0) return curatedFilmstripItems
-    return buildAutoLayerMedia(pieces)
-  }, [curatedFilmstripItems, pieces])
+  const customPhotos = useCustomGallery()
+  const ref = useFrameReveal<HTMLElement>([loading, customPhotos.length > 0])
 
-  if (loading) {
-    return (
-      <main className={styles.loading} aria-busy="true">
-        <div className={styles.loadingMark} />
-      </main>
-    )
-  }
+  const photos = useMemo(() => {
+    const byId = new Map<string, PhotoMedia>()
+    for (const piece of pieces) for (const m of piece.gallery) if (m.kind === 'photo' && m.id) byId.set(m.id, m)
+    return byId
+  }, [pieces])
 
-  if (error) {
-    return (
-      <main id="main" className={styles.state}>
-        <p>{locale === 'he' ? 'שגיאה בטעינת הקולקציה. נסו לרענן.' : 'Something went wrong loading the collection. Try refreshing.'}</p>
-      </main>
-    )
-  }
-
-  if (pieces.length === 0) {
-    return (
-      <main id="main" className={styles.state}>
-        <p>{locale === 'he' ? 'הקולקציה תתעדכן בקרוב.' : 'The collection is being updated — check back soon.'}</p>
-      </main>
-    )
-  }
+  const lead = photos.get(HOME_LEAD) ?? pieces[0]?.hover ?? pieces[0]?.cover
+  const categories = CATEGORIES.flatMap((c) => {
+    const first = pieces.find((p) => p.category === c.id)
+    if (!first) return []
+    const art = CATEGORY_ART[c.id]
+    return [{ ...c, cover: photos.get(art.cover) ?? first.hover ?? first.cover, hover: photos.get(art.hover) ?? first.cover }]
+  })
+  const customPhoto = customPhotos[customPhotos.length - 1]?.large ?? customFallback
 
   return (
-    <main id="main" tabIndex={-1}>
-      {hero && <Hero media={hero} />}
-      <section id="collection" className={styles.collection}>
-        <div ref={headingRef} className={styles.heading}>
-          <SectionTitle en="The Collection" he="הקולקציה" />
-        </div>
-        <PieceRows pieces={pieces} />
+    <main id="main" ref={ref} tabIndex={-1} className={styles.main} aria-busy={loading}>
+      <h1 className={styles.wordmark}>
+        <Wordmark title={he ? 'GIGO גיגו תכשיטים' : 'GIGO Jewelry'} />
+      </h1>
+
+      {error && <p className={styles.state}>{he ? 'שגיאה בטעינת הקולקציה. נסו לרענן.' : 'Something went wrong loading the collection. Try refreshing.'}</p>}
+
+      {!loading && !error && (
+        <>
+          <section className={styles.opening} aria-label={he ? 'תכשיטים' : 'Shop'}>
+            {lead && (
+              <Link to="/shop/" className={styles.lead}>
+                <div className={styles.frame} data-frame>
+                  <img src={lead.large} alt={lead.alt[locale]} fetchPriority="high" />
+                </div>
+                <span className={styles.label}>
+                  {he ? 'לכל התכשיטים' : 'Shop all'}
+                  {'\u00a0'}
+                  <Arrow />
+                </span>
+              </Link>
+            )}
+            {hero && (
+              <div className={`${styles.frame} ${styles.side}`} data-frame>
+                {hero.kind === 'video' ? <LoopVideo src={hero.src} poster={hero.poster} /> : <img src={hero.src} alt="" />}
+              </div>
+            )}
+          </section>
+
+          <section id="collection" className={styles.categories} aria-label={he ? 'קטגוריות' : 'Categories'}>
+            {categories.map((c) => (
+              <Link key={c.id} to={categoryPath(c.id)} className={`${styles.category} ${styles[c.id]}`}>
+                <div data-frame>
+                  <RevealFrame cover={c.cover} hover={c.hover} size={c.id === 'rings' || c.id === 'earrings' ? 'large' : 'medium'} className={styles.categoryFrame} />
+                </div>
+                <h2 className={styles.label}>
+                  {c[locale]}
+                  {'\u00a0'}
+                  <Arrow />
+                </h2>
+              </Link>
+            ))}
+          </section>
+        </>
+      )}
+
+      <section id="custom" data-field="sage" className={styles.custom}>
+        <Link to="/custom/" className={styles.customLink}>
+          <h2 className={styles.big}>
+            {he ? 'בהתאמה אישית' : 'Custom'} <Arrow />
+          </h2>
+          <div className={`${styles.frame} ${styles.customSmall}`} data-frame>
+            <img src={drawing} alt="" loading="lazy" />
+          </div>
+          <div className={`${styles.frame} ${styles.customLarge}`} data-frame>
+            <img src={customPhoto} alt="" loading="lazy" />
+          </div>
+        </Link>
       </section>
-      {/* <WornCustom /> */}
-      <CustomGallery />
-      {layerMedia.length > 0 && <WornLayers items={layerMedia} />}
+
+      <section id="about" data-field="beige" className={styles.about}>
+        <Link to="/about/" className={styles.aboutLink}>
+          <div className={`${styles.frame} ${styles.aboutLarge}`} data-frame>
+            <img src={ayalaPhoto} alt={he ? 'איילה' : 'Ayala'} width={800} height={1000} loading="lazy" />
+          </div>
+          <div className={`${styles.frame} ${styles.aboutSmall}`} data-frame>
+            <img src={noamPhoto} alt={he ? 'נועם' : 'Noam'} width={800} height={1000} loading="lazy" />
+          </div>
+          <h2 className={styles.big}>
+            {he ? 'אודות' : 'About'} <Arrow />
+          </h2>
+        </Link>
+      </section>
     </main>
   )
 }

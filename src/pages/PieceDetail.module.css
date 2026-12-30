@@ -1,14 +1,12 @@
 .main {
-  /* #root is a column flex container, and <main> is a flex item with
-     auto cross-axis margins (margin-inline: auto) — that combination
-     suppresses stretch and falls back to shrink-to-fit sizing, which
-     settled at the max-width cap once wide content (the gallery's
-     scroll track) was inside. width:100% avoids that entirely. */
   width: 100%;
-  max-width: 640px;
-  margin-inline: auto;
-  padding: var(--space-6) var(--space-4) var(--space-7);
-  min-height: 60svh;
+  min-height: 90svh;
+  padding: 5.5rem 0 var(--space-7);
+  outline: none;
+}
+
+.main > p {
+  padding-inline: var(--edge);
 }
 
 .loadingMark {
@@ -37,10 +35,22 @@
 .back {
   display: inline-flex;
   align-items: center;
+  gap: 0.5em;
   min-height: 2.75rem;
-  color: var(--color-fg-muted);
-  font-size: 0.9rem;
-  margin-bottom: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 300;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
+}
+
+.main > .back {
+  margin-inline: var(--edge);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
 }
 
 .galleryWrap {
@@ -52,38 +62,68 @@
 }
 
 .info {
-  padding-top: var(--space-4);
-  text-align: center;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem var(--gutter);
+  padding: 1rem var(--edge) 0;
 }
 
-.name {
+.name,
+.price {
   font-family: var(--font-heading);
-  font-weight: 400;
-  font-size: 1.6rem;
-}
-
-.materials {
-  color: var(--color-grey);
-  margin-top: var(--space-2);
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: var(--tight);
+  text-transform: uppercase;
 }
 
 .price {
-  font-size: 1.05rem;
-  margin-top: var(--space-2);
-  font-variant-numeric: tabular-nums;
+  text-align: end;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.priceNote {
-  margin-top: var(--space-1);
-  font-size: 0.8rem;
+.info .back {
+  align-self: start;
+  justify-self: start;
+}
+
+.details {
+  grid-column: 1 / -1;
+  font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+}
+
+.details > p {
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--color-fg);
+}
+
+.details > .priceNote {
+  font-size: 1.05rem;
   color: var(--color-fg-muted);
 }
 
-.description {
-  margin-top: var(--space-3);
-  max-width: 48ch;
-  margin-inline: auto;
-  line-height: 1.6;
+@media (min-width: 760px) {
+  .info {
+    grid-template-columns: repeat(12, 1fr);
+    row-gap: 1.5rem;
+  }
+
+  .name {
+    grid-column: 1 / 10;
+  }
+
+  .price {
+    grid-column: 10 / 13;
+  }
+
+  .info .back {
+    grid-column: 1 / 6;
+  }
+
+  .details {
+    grid-column: 7 / 13;
+  }
 }
 
 /* Rendered into document.body for the carousel->detail morph; not scoped by

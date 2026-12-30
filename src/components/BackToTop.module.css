@@ -8,11 +8,10 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 50%;
-  color: var(--color-fg);
-  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  padding: 0;
+  color: var(--ink);
+  background: var(--beige);
+  border: var(--image-stroke);
   opacity: 0;
   translate: 0 8px;
   pointer-events: none;

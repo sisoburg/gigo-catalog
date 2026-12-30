@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { PieceMedia } from '../data/types'
 import { useLanguage } from '../i18n/LanguageContext'
+import { Arrow } from './Arrow'
 import { Lightbox } from './Lightbox'
 import styles from './Gallery.module.css'
 
 interface GalleryProps {
   items: PieceMedia[]
+  /** Set huge behind the photos. Decoration: the page has its own heading. */
+  backdrop?: string
   /** The first slide's <img> is the morph target for the carousel->detail transition. */
   firstImageRef?: React.Ref<HTMLImageElement>
 }
@@ -18,7 +21,7 @@ interface TrackItem {
   realIndex: number
 }
 
-export function Gallery({ items, firstImageRef }: GalleryProps) {
+export function Gallery({ items, backdrop, firstImageRef }: GalleryProps) {
   const { locale, dir } = useLanguage()
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -32,7 +35,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
   // visually identical to the real slide it mirrors, at which point we
   // silently snap scrollLeft onto the real one.
   const trackItems = useMemo<TrackItem[]>(() => {
-    if (items.length === 0) return []
+    if (items.length < 2) return items.map((item, i) => ({ item, realIndex: i }))
     return [
       { item: items[items.length - 1], realIndex: items.length - 1 },
       ...items.map((item, i) => ({ item, realIndex: i })),
@@ -74,23 +77,6 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
     window.addEventListener('pointerup', onUp)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomedIndex])
-
-  // Native listener, not React's onWheel: React's synthetic wheel handler is
-  // passive, so preventDefault is a no-op there.
-  const zoomedRef = useRef(zoomedIndex)
-  zoomedRef.current = zoomedIndex
-  useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-    const onWheel = (e: WheelEvent) => {
-      if (zoomedRef.current !== null) return
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
-      track.scrollLeft += e.deltaY
-      e.preventDefault()
-    }
-    track.addEventListener('wheel', onWheel, { passive: false })
-    return () => track.removeEventListener('wheel', onWheel)
-  }, [])
 
   const goToIndex = useCallback(
     (index: number, instant = false) => {
@@ -160,6 +146,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
         // Settled on the leading clone -> hop onto the real last slide;
         // settled on the trailing clone -> hop onto the real first slide.
         // Same position visually, so the jump is invisible.
+        if (trackItems.length < 3) return
         if (closestIndex === 0) goToIndex(trackItems.length - 2, true)
         else if (closestIndex === trackItems.length - 1) goToIndex(1, true)
       }, SETTLE_DELAY_MS)
@@ -184,6 +171,11 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
   return (
     <div className={styles.wrapper}>
       <div className={styles.viewport}>
+        {backdrop && (
+          <span className={styles.backdrop} aria-hidden="true">
+            {backdrop}
+          </span>
+        )}
         {items.length > 1 && (
           <button
             type="button"
@@ -191,7 +183,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
             onClick={goVisualLeft}
             aria-label={locale === 'he' ? 'הקודם' : 'Previous'}
           >
-            <ArrowIcon flipped />
+            <Arrow back={dir === 'ltr'} />
           </button>
         )}
         <div
@@ -205,8 +197,9 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
         >
           {trackItems.map((entry, domIndex) => {
             const { item, realIndex } = entry
-            const isRealFirst = domIndex === 1
-            const isClone = domIndex === 0 || domIndex === trackItems.length - 1
+            const single = trackItems.length === 1
+            const isRealFirst = domIndex === (single ? 0 : 1)
+            const isClone = !single && (domIndex === 0 || domIndex === trackItems.length - 1)
             return (
               <div key={`${realIndex}-${domIndex}`} className={styles.slide} data-gallery-item={realIndex}>
                 {item.kind === 'photo' ? (
@@ -232,7 +225,7 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
             onClick={goVisualRight}
             aria-label={locale === 'he' ? 'הבא' : 'Next'}
           >
-            <ArrowIcon />
+            <Arrow back={dir === 'rtl'} />
           </button>
         )}
       </div>
@@ -244,42 +237,21 @@ export function Gallery({ items, firstImageRef }: GalleryProps) {
         />
       )}
       {items.length > 1 && (
-        <div className={styles.thumbs} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
-          {items.map((item, index) => (
+        <div className={styles.dots} role="tablist" aria-label={locale === 'he' ? 'כל התמונות' : 'All photos'}>
+          {items.map((_, index) => (
             <button
               key={index}
               type="button"
               role="tab"
               aria-selected={index === activeIndex}
               aria-label={locale === 'he' ? `תמונה ${index + 1} מתוך ${items.length}` : `Photo ${index + 1} of ${items.length}`}
-              className={index === activeIndex ? `${styles.thumb} ${styles.thumbActive}` : styles.thumb}
+              className={index === activeIndex ? `${styles.dot} ${styles.dotActive}` : styles.dot}
               onClick={() => goToIndex(index + 1)}
-            >
-              <img
-                src={item.kind === 'photo' ? item.thumbnail : item.poster}
-                alt=""
-                loading="lazy"
-              />
-            </button>
+            ></button>
           ))}
         </div>
       )}
     </div>
-  )
-}
-
-function ArrowIcon({ flipped }: { flipped?: boolean }) {
-  return (
-    <svg
-      width="18"
-      height="14"
-      viewBox="0 0 18 14"
-      fill="none"
-      style={flipped ? { transform: 'scaleX(-1)' } : undefined}
-      aria-hidden="true"
-    >
-      <path d="M1 7H17M17 7L11 1M17 7L11 13" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }
 

@@ -9,7 +9,7 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   background: radial-gradient(circle at 50% 40%, #4a463e, var(--color-fg));
-  border-radius: 14px;
+  border: var(--image-stroke);
   overflow: hidden;
   cursor: grab;
 }

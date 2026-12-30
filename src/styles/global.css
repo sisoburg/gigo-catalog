@@ -20,8 +20,10 @@ html {
 body {
   background: var(--color-bg);
   color: var(--color-fg);
-  font-family: var(--font-body, system-ui, sans-serif);
-  line-height: 1.5;
+  font-family: var(--font-body, Georgia, serif);
+  font-weight: 300;
+  font-size: 1.125rem;
+  line-height: 1.45;
   overflow-x: hidden;
   min-height: 100svh;
 }
@@ -51,10 +53,16 @@ a {
 
 button {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
   background: none;
   border: none;
   cursor: pointer;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--beige);
 }
 
 h1,
@@ -100,6 +108,7 @@ p {
 /* Section anchors land below the sticky header. */
 [id='collection'],
 [id='about'],
+[id='custom'],
 [id='contact'] {
   scroll-margin-top: 4.5rem;
 }
